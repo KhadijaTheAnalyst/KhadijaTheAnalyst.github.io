@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fraud Monitor Dashboard | Khadija Mustafa</title>
+<meta name="description" content="Interactive fraud-monitoring dashboard built on 284,807 real card transactions: 24-hour fraud radar, amount bands, model scores and an alert-capacity simulator." />
+<meta property="og:title" content="Fraud Monitor: an interactive dashboard on 284,807 card transactions" />
+<meta property="og:image" content="https://khadijatheanalyst.github.io/images/share-card.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --ink: #06051a;
+  --panel: #0f0d29;
+  --panel2: #15123a;
+  --line: rgba(160,150,255,0.12);
+  --text: #ecebff;
+  --muted: #8f8ab9;
+  --violet: #8b5cf6;
+  --violet2: #a78bfa;
+  --magenta: #ff3d8b;
+  --cyan: #3ee6ff;
+  --sans: 'Sora', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--ink); color: var(--text); font-family: var(--sans); font-feature-settings: "tnum" 1; }
+body { min-height: 100vh; background:
+  radial-gradient(1200px 700px at 50% 55%, rgba(98,60,220,0.18), transparent 60%),
+  radial-gradient(600px 400px at 85% 10%, rgba(255,61,139,0.07), transparent 70%), var(--ink); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
+
+/* top bar */
+.bar { display: flex; align-items: center; gap: 2rem; padding: 0 28px; height: 58px; border-bottom: 1px solid var(--line); background: rgba(10,8,34,0.7); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: 0.01em; text-decoration: none; color: var(--text); }
+.brand svg { width: 22px; height: 22px; }
+.tabs { display: flex; gap: 4px; margin-left: auto; }
+.tab { background: none; border: 0; padding: 8px 14px; font-size: 13px; color: var(--muted); cursor: pointer; border-radius: 8px; position: relative; transition: color .2s; }
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] { color: var(--text); }
+.tab[aria-selected="true"]::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: -11px; height: 2px; border-radius: 2px; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+.back { font-size: 12px; color: var(--muted); text-decoration: none; }
+.back:hover { color: var(--text); }
+
+/* layout */
+.wrap { display: grid; grid-template-columns: 300px minmax(0, 1fr) 236px; gap: 20px; padding: 22px 28px 28px; max-width: 1560px; margin: 0 auto; }
+.left, .right { display: flex; flex-direction: column; gap: 16px; }
+
+.pill { display: inline-block; background: linear-gradient(90deg, #5b3cf0, #8b5cf6); padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: 500; box-shadow: 0 0 24px rgba(139,92,246,0.45); }
+.lede { font-size: 12.5px; line-height: 1.65; color: var(--muted); max-width: 34ch; }
+.days { display: flex; gap: 6px; }
+.day { background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--muted); cursor: pointer; transition: all .2s; }
+.day:hover { color: var(--text); }
+.day[aria-pressed="true"] { background: var(--text); color: var(--ink); border-color: var(--text); font-weight: 600; }
+
+.hero-k h1 { font-size: 22px; font-weight: 400; color: var(--text); }
+.big { font-size: 52px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; }
+.sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.sub b { color: var(--magenta); font-weight: 600; }
+.spark { width: 100%; height: 86px; display: block; }
+.spark-axis { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+.list h2, .tile h2 { font-size: 15px; font-weight: 500; margin-bottom: 8px; }
+.list ul { list-style: none; }
+.list li { display: grid; grid-template-columns: 12px 1fr 46px 40px; align-items: center; font-size: 12px; padding: 4px 0; color: var(--muted); }
+.list li i { width: 6px; height: 6px; border-radius: 50%; background: var(--magenta); box-shadow: 0 0 6px var(--magenta); }
+.list li span:nth-child(3), .list li span:nth-child(4) { text-align: right; color: var(--text); }
+.list li span:nth-child(3) { color: var(--muted); }
+
+.tile { background: linear-gradient(180deg, rgba(31,26,78,0.75), rgba(17,14,45,0.75)); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.tile .v { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.tile .l { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+.tile .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.tile .row b { color: var(--text); font-weight: 600; font-size: 14px; }
+.mbar { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.06); margin-top: 4px; overflow: hidden; }
+.mbar > div { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--violet), var(--magenta)); box-shadow: 0 0 8px rgba(255,61,139,0.6); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.mbar.c > div { background: linear-gradient(90deg, #2b9bff, var(--cyan)); box-shadow: 0 0 8px rgba(62,230,255,0.5); }
+
+/* stage */
+.stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 640px; }
+.stage svg.main { width: 100%; max-width: 780px; height: auto; display: block; overflow: visible; }
+.view { width: 100%; display: none; flex-direction: column; align-items: center; }
+.view.on { display: flex; }
+.caption { font-size: 12px; color: var(--muted); text-align: center; max-width: 60ch; line-height: 1.6; margin-top: 4px; }
+.caption b { color: var(--text); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 9px; height: 9px; border-radius: 50%; }
+
+svg text { font-family: var(--sans); }
+.t-hub { fill: var(--text); font-weight: 600; }
+.t-lab { fill: var(--muted); font-size: 12px; }
+.t-val { fill: var(--text); font-weight: 600; }
+.orb { cursor: pointer; transition: transform .3s; transform-box: fill-box; transform-origin: center; }
+.orb:hover, .orb:focus-visible { transform: scale(1.08); outline: none; }
+.ring-hit { cursor: pointer; }
+
+/* slider */
+.slider { width: min(520px, 92%); margin: 4px 0 6px; }
+.slider-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.slider-top b { color: var(--text); font-weight: 600; font-size: 14px; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--violet) var(--p, 30%), rgba(255,255,255,0.08) var(--p, 30%)); outline: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--text); border: 4px solid var(--violet); box-shadow: 0 0 14px var(--violet); cursor: pointer; }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--text); border: 4px solid var(--violet); box-shadow: 0 0 14px var(--violet); cursor: pointer; }
+.ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 6px; }
+
+#tip { position: fixed; z-index: 50; pointer-events: none; opacity: 0; transition: opacity .12s; background: rgba(20,16,52,0.96); border: 1px solid rgba(167,139,250,0.35); border-radius: 10px; padding: 9px 12px; font-size: 12px; line-height: 1.55; max-width: 260px; box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(139,92,246,0.2); }
+#tip b { font-weight: 600; }
+.foot { font-size: 11px; color: var(--muted); text-align: center; padding: 0 28px 24px; line-height: 1.6; }
+.foot a { color: var(--violet2); }
+
+@media (max-width: 1180px) {
+  .wrap { grid-template-columns: 1fr 1fr; }
+  .stage { grid-column: 1 / -1; order: -1; min-height: 0; }
+  .right { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 720px) {
+  .bar { gap: 1rem; padding: 0 14px; overflow-x: auto; }
+  .back { display: none; }
+  .tab { padding: 8px 9px; white-space: nowrap; }
+  .wrap { grid-template-columns: 1fr; padding: 16px 14px; }
+  .right { grid-template-columns: 1fr 1fr; }
+  .big { font-size: 42px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="index.html#projects" aria-label="Back to Khadija Mustafa's portfolio">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="#8b5cf6" stroke-width="1.6"/><circle cx="12" cy="12" r="5.5" stroke="#3ee6ff" stroke-width="1.6"/><circle cx="12" cy="12" r="1.8" fill="#ff3d8b"/></svg>
+    Fraud Monitor
+  </a>
+  <nav class="tabs" role="tablist" aria-label="Dashboard views">
+    <button class="tab" role="tab" aria-selected="true" data-view="overview">Overview</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="models">Models</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="alerts">Alert desk</button>
+  </nav>
+  <a class="back" href="fraud-detection-analysis.html">Read the case study</a>
+</header>
+
+<main class="wrap">
+  <section class="left" aria-label="Summary">
+    <div><span class="pill">Card transactions</span></div>
+    <p class="lede">Two days of European card payments, with every fraud flagged. Where fraud hides by time of day and amount, and how well machine learning catches it.</p>
+    <div class="days" role="group" aria-label="Choose day">
+      <button class="day" data-day="all" aria-pressed="true">Both days</button>
+      <button class="day" data-day="day1" aria-pressed="false">Day 1</button>
+      <button class="day" data-day="day2" aria-pressed="false">Day 2</button>
+    </div>
+    <div class="hero-k">
+      <h1>Payment volume</h1>
+      <div class="big" id="k-value">$25.16M</div>
+      <div class="sub" id="k-sub"></div>
+    </div>
+    <div>
+      <svg class="spark" id="spark" viewBox="0 0 300 86" preserveAspectRatio="none" aria-label="Fraud cases by hour"></svg>
+      <div class="spark-axis"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>23h</span></div>
+    </div>
+    <div class="list">
+      <h2>Fraud cases by amount</h2>
+      <ul id="band-list"></ul>
+    </div>
+  </section>
+
+  <section class="stage" aria-live="polite">
+    <div class="view on" id="v-overview">
+      <svg class="main" id="radar" viewBox="0 0 900 900" role="img" aria-label="24-hour fraud radar with fraud value by amount band"></svg>
+      <p class="caption">Outer ring: fraud rate for each hour of the day. Orbs: fraud value by transaction amount, with the fraud rate for that amount on each spoke.</p>
+    </div>
+    <div class="view" id="v-models">
+      <div class="legend">
+        <span><i style="background:#3ee6ff"></i>Ensemble</span>
+        <span><i style="background:#2b9bff"></i>Supervised</span>
+        <span><i style="background:#a78bfa"></i>Deep learning</span>
+        <span><i style="background:#ff3d8b"></i>Unsupervised</span>
+      </div>
+      <svg class="main" id="rings" viewBox="0 0 900 900" role="img" aria-label="Model scores as concentric rings"></svg>
+      <p class="caption">Each ring is one model; its length is the PR-AUC score on the final 9 hours, data the models never saw. Hover or tap a ring for details.</p>
+    </div>
+    <div class="view" id="v-alerts">
+      <div class="slider">
+        <div class="slider-top"><span>Alerts your team reviews</span><b id="n-alerts">100</b></div>
+        <input type="range" id="cap" min="0" max="7" step="1" value="2" aria-label="Number of alerts reviewed" />
+        <div class="ticks" id="cap-ticks"></div>
+      </div>
+      <svg class="main" id="desk" viewBox="0 30 900 870" role="img" aria-label="Frauds caught for the chosen number of alerts" style="max-width:660px"></svg>
+      <p class="caption">Each dot is one of the 94 frauds in the final 9 hours (71,202 payments). Lit dots are caught when the team reviews the highest-risk alerts from the ensemble model.</p>
+    </div>
+  </section>
+
+  <aside class="right" aria-label="Insights">
+    <div class="tile">
+      <h2>Fraud rate</h2>
+      <div class="v" id="t-rate">0.17%</div>
+      <div class="l" id="t-rate-l">1 in 579 payments</div>
+    </div>
+    <div class="tile">
+      <h2>Riskiest hour</h2>
+      <div class="v" id="t-peak">02:00</div>
+      <div class="l" id="t-peak-l"></div>
+    </div>
+    <div class="tile">
+      <h2>Typical fraud</h2>
+      <div class="v" id="t-med">$9.25</div>
+      <div class="l">Half of all frauds are below this amount, a sign of card testing.</div>
+      <div class="row"><span>Average fraud</span><b id="t-avgf">$122</b></div>
+      <div class="row"><span>Average genuine</span><b id="t-avgg">$88</b></div>
+    </div>
+    <div class="tile">
+      <h2>Caught by the model</h2>
+      <div class="v" id="t-caught" style="color:var(--cyan)">78%</div>
+      <div class="l">of fraud value stopped from the top 100 alerts (final 9 hours)</div>
+      <div class="mbar c"><div id="t-caught-bar" style="width:78%"></div></div>
+    </div>
+  </aside>
+</main>
+
+<p class="foot">Data: Credit Card Fraud Detection dataset, ULB Machine Learning Group and Worldline (Sept 2013, Open Database License). Built by <a href="index.html">Khadija Mustafa</a> with Python, scikit-learn and PyTorch. <a href="fraud-detection-analysis.html">Read the full analysis</a>.</p>
+
+<div id="tip" role="tooltip"></div>
+<script type="application/json" id="agg">{"all":{"txns":284807,"fraud":492,"value":25162590.01,"fraud_value":60127.97,"avg_fraud":122.21,"median_fraud":9.25,"avg_genuine":88.29,"max_fraud":2125.87,"zero_fraud":27,"hours":[{"h":0,"txns":7695,"fraud":6,"fv":1820.07},{"h":1,"txns":4220,"fraud":10,"fv":1279.32},{"h":2,"txns":3328,"fraud":57,"fv":4517.98},{"h":3,"txns":3492,"fraud":17,"fv":233.91},{"h":4,"txns":2209,"fraud":23,"fv":1548.2},{"h":5,"txns":2990,"fraud":11,"fv":1416.67},{"h":6,"txns":4101,"fraud":9,"fv":1007.32},{"h":7,"txns":7243,"fraud":23,"fv":2757.78},{"h":8,"txns":10276,"fraud":9,"fv":430.99},{"h":9,"txns":15838,"fraud":16,"fv":1255.41},{"h":10,"txns":16598,"fraud":8,"fv":2349.61},{"h":11,"txns":16856,"fraud":53,"fv":6570.73},{"h":12,"txns":15420,"fraud":17,"fv":3406.54},{"h":13,"txns":15365,"fraud":17,"fv":2194.48},{"h":14,"txns":16570,"fraud":23,"fv":3641.12},{"h":15,"txns":16461,"fraud":26,"fv":2234.09},{"h":16,"txns":16453,"fraud":22,"fv":4505.45},{"h":17,"txns":16166,"fraud":29,"fv":3373.5},{"h":18,"txns":17039,"fraud":33,"fv":6345.14},{"h":19,"txns":15649,"fraud":19,"fv":2114.63},{"h":20,"txns":16756,"fraud":18,"fv":1510.41},{"h":21,"txns":17703,"fraud":16,"fv":1029.5},{"h":22,"txns":15441,"fraud":9,"fv":1442.0},{"h":23,"txns":10938,"fraud":21,"fv":3143.12}],"bands":[{"b":"<$1","txns":16804,"fraud":68,"fv":26.56},{"b":"$1\u201310","txns":80510,"fraud":181,"fv":432.34},{"b":"$10\u201350","txns":92390,"fraud":56,"fv":1565.03},{"b":"$50\u2013100","txns":37718,"fraud":57,"fv":4995.33},{"b":"$100\u2013250","txns":34482,"fraud":56,"fv":8662.14},{"b":"$250\u2013500","txns":13411,"fraud":39,"fv":13251.67},{"b":"$500\u20131k","txns":6423,"fraud":26,"fv":17957.57},{"b":">$1k","txns":3069,"fraud":9,"fv":13237.33}]},"day1":{"txns":144786,"fraud":281,"value":13093975.05,"fraud_value":33239.11,"avg_fraud":118.29,"median_fraud":9.99,"avg_genuine":90.38,"max_fraud":1809.68,"zero_fraud":11,"hours":[{"h":0,"txns":3963,"fraud":2,"fv":529.0},{"h":1,"txns":2217,"fraud":2,"fv":298.93},{"h":2,"txns":1576,"fraud":21,"fv":1829.78},{"h":3,"txns":1821,"fraud":13,"fv":220.05},{"h":4,"txns":1082,"fraud":6,"fv":790.26},{"h":5,"txns":1681,"fraud":11,"fv":1416.67},{"h":6,"txns":1831,"fraud":3,"fv":104.11},{"h":7,"txns":3368,"fraud":23,"fv":2757.78},{"h":8,"txns":5179,"fraud":5,"fv":137.15},{"h":9,"txns":7878,"fraud":15,"fv":1110.79},{"h":10,"txns":8288,"fraud":2,"fv":124.01},{"h":11,"txns":8517,"fraud":43,"fv":5393.83},{"h":12,"txns":7732,"fraud":9,"fv":224.89},{"h":13,"txns":7585,"fraud":9,"fv":600.17},{"h":14,"txns":8029,"fraud":13,"fv":1404.87},{"h":15,"txns":7836,"fraud":14,"fv":1229.88},{"h":16,"txns":7786,"fraud":14,"fv":2734.64},{"h":17,"txns":7882,"fraud":12,"fv":2916.38},{"h":18,"txns":8607,"fraud":15,"fv":2977.56},{"h":19,"txns":7994,"fraud":7,"fv":1802.19},{"h":20,"txns":8980,"fraud":8,"fv":873.25},{"h":21,"txns":9895,"fraud":14,"fv":977.21},{"h":22,"txns":8977,"fraud":3,"fv":8.77},{"h":23,"txns":6082,"fraud":17,"fv":2776.94}],"bands":[{"b":"<$1","txns":8241,"fraud":28,"fv":11.51},{"b":"$1\u201310","txns":40156,"fraud":113,"fv":224.61},{"b":"$10\u201350","txns":46521,"fraud":27,"fv":690.93},{"b":"$50\u2013100","txns":19819,"fraud":40,"fv":3715.5},{"b":"$100\u2013250","txns":18078,"fraud":31,"fv":4754.58},{"b":"$250\u2013500","txns":6989,"fraud":24,"fv":8058.05},{"b":"$500\u20131k","txns":3384,"fraud":13,"fv":8609.39},{"b":">$1k","txns":1598,"fraud":5,"fv":7174.54}]},"day2":{"txns":140021,"fraud":211,"value":12068614.96,"fraud_value":26888.86,"avg_fraud":127.44,"median_fraud":9.21,"avg_genuine":86.13,"max_fraud":2125.87,"zero_fraud":16,"hours":[{"h":0,"txns":3732,"fraud":4,"fv":1291.07},{"h":1,"txns":2003,"fraud":8,"fv":980.39},{"h":2,"txns":1752,"fraud":36,"fv":2688.2},{"h":3,"txns":1671,"fraud":4,"fv":13.86},{"h":4,"txns":1127,"fraud":17,"fv":757.94},{"h":5,"txns":1309,"fraud":0,"fv":0.0},{"h":6,"txns":2270,"fraud":6,"fv":903.21},{"h":7,"txns":3875,"fraud":0,"fv":0.0},{"h":8,"txns":5097,"fraud":4,"fv":293.84},{"h":9,"txns":7960,"fraud":1,"fv":144.62},{"h":10,"txns":8310,"fraud":6,"fv":2225.6},{"h":11,"txns":8339,"fraud":10,"fv":1176.9},{"h":12,"txns":7688,"fraud":8,"fv":3181.65},{"h":13,"txns":7780,"fraud":8,"fv":1594.31},{"h":14,"txns":8541,"fraud":10,"fv":2236.25},{"h":15,"txns":8625,"fraud":12,"fv":1004.21},{"h":16,"txns":8667,"fraud":8,"fv":1770.81},{"h":17,"txns":8284,"fraud":17,"fv":457.12},{"h":18,"txns":8432,"fraud":18,"fv":3367.58},{"h":19,"txns":7655,"fraud":12,"fv":312.44},{"h":20,"txns":7776,"fraud":10,"fv":637.16},{"h":21,"txns":7808,"fraud":2,"fv":52.29},{"h":22,"txns":6464,"fraud":6,"fv":1433.23},{"h":23,"txns":4856,"fraud":4,"fv":366.18}],"bands":[{"b":"<$1","txns":8563,"fraud":40,"fv":15.05},{"b":"$1\u201310","txns":40354,"fraud":68,"fv":207.73},{"b":"$10\u201350","txns":45869,"fraud":29,"fv":874.1},{"b":"$50\u2013100","txns":17899,"fraud":17,"fv":1279.83},{"b":"$100\u2013250","txns":16404,"fraud":25,"fv":3907.56},{"b":"$250\u2013500","txns":6422,"fraud":15,"fv":5193.62},{"b":"$500\u20131k","txns":3039,"fraud":13,"fv":9348.18},{"b":">$1k","txns":1471,"fraud":4,"fv":6062.79}]}}</script>
+<script type="application/json" id="res">{"dataset":{"rows":284807,"fraud":492,"fraud_rate":0.00173,"test_rows":71202,"test_fraud":94,"test_fraud_usd":10839.13},"models":{"Ensemble (RF+GB+MLP)":{"family":"Ensemble","pr_auc":0.8249,"roc_auc":0.9829,"precision":1.0,"recall":0.5,"alerts":47,"tp":47,"fp":0,"fn":47,"fraud_usd_caught":5858.96,"fraud_usd_total":10839.13,"train_seconds":0.0},"Random Forest":{"family":"Supervised","pr_auc":0.8212,"roc_auc":0.9601,"precision":0.945,"recall":0.734,"alerts":73,"tp":69,"fp":4,"fn":25,"fraud_usd_caught":6873.29,"fraud_usd_total":10839.13,"train_seconds":123.8},"Neural Net (MLP)":{"family":"Deep learning","pr_auc":0.8128,"roc_auc":0.9683,"precision":1.0,"recall":0.574,"alerts":54,"tp":54,"fp":0,"fn":40,"fraud_usd_caught":5790.09,"fraud_usd_total":10839.13,"train_seconds":10.0},"GRU (RNN)":{"family":"Deep learning","pr_auc":0.806,"roc_auc":0.978,"precision":1.0,"recall":0.681,"alerts":64,"tp":64,"fp":0,"fn":30,"fraud_usd_caught":6821.18,"fraud_usd_total":10839.13,"train_seconds":34.6},"1D CNN":{"family":"Deep learning","pr_auc":0.7982,"roc_auc":0.9818,"precision":1.0,"recall":0.628,"alerts":59,"tp":59,"fp":0,"fn":35,"fraud_usd_caught":7141.48,"fraud_usd_total":10839.13,"train_seconds":31.2},"Gradient Boosting":{"family":"Supervised","pr_auc":0.7945,"roc_auc":0.9797,"precision":0.985,"recall":0.681,"alerts":65,"tp":64,"fp":1,"fn":30,"fraud_usd_caught":6539.65,"fraud_usd_total":10839.13,"train_seconds":9.7},"Logistic Regression":{"family":"Supervised","pr_auc":0.7705,"roc_auc":0.9802,"precision":0.926,"recall":0.67,"alerts":68,"tp":63,"fp":5,"fn":31,"fraud_usd_caught":7442.86,"fraud_usd_total":10839.13,"train_seconds":0.9},"Autoencoder":{"family":"Unsupervised","pr_auc":0.1372,"roc_auc":0.9603,"precision":0.152,"recall":0.628,"alerts":389,"tp":59,"fp":330,"fn":35,"fraud_usd_caught":7088.0,"fraud_usd_total":10839.13,"train_seconds":18.3},"Isolation Forest":{"family":"Unsupervised","pr_auc":0.0403,"roc_auc":0.9436,"precision":0.035,"recall":0.66,"alerts":1757,"tp":62,"fp":1695,"fn":32,"fraud_usd_caught":7343.34,"fraud_usd_total":10839.13,"train_seconds":3.7}},"importance":[{"feature":"V14","value":0.0378},{"feature":"V4","value":0.0286},{"feature":"log_amount","value":0.0109},{"feature":"V17","value":0.0096},{"feature":"V12","value":0.0095},{"feature":"V7","value":0.0066},{"feature":"V13","value":0.0063},{"feature":"V18","value":0.0059},{"feature":"V24","value":0.004},{"feature":"V19","value":0.004}],"capacity":[{"alerts_reviewed":25,"fraud_caught":25,"recall":0.266,"precision":1.0,"usd_saved":1639.07},{"alerts_reviewed":50,"fraud_caught":50,"recall":0.532,"precision":1.0,"usd_saved":5898.93},{"alerts_reviewed":100,"fraud_caught":74,"recall":0.787,"precision":0.74,"usd_saved":8434.63},{"alerts_reviewed":150,"fraud_caught":78,"recall":0.83,"precision":0.52,"usd_saved":8465.86},{"alerts_reviewed":200,"fraud_caught":80,"recall":0.851,"precision":0.4,"usd_saved":8480.92},{"alerts_reviewed":300,"fraud_caught":81,"recall":0.862,"precision":0.27,"usd_saved":8484.06},{"alerts_reviewed":500,"fraud_caught":82,"recall":0.872,"precision":0.164,"usd_saved":9118.36},{"alerts_reviewed":1000,"fraud_caught":82,"recall":0.872,"precision":0.082,"usd_saved":9118.36}],"best_model":"Ensemble (RF+GB+MLP)"}</script>
+<script>
+(function () {
+  const AGG = JSON.parse(document.getElementById('agg').textContent);
+  const RES = JSON.parse(document.getElementById('res').textContent);
+  const NS = 'http://www.w3.org/2000/svg';
+  const tip = document.getElementById('tip');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const C = 450; // centre of 900x900 viewBox
+  const money = (v, d = 0) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const num = v => v.toLocaleString('en-US');
+  const compact = v => v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : v >= 1e4 ? '$' + (v / 1e3).toFixed(1) + 'k' : money(v);
+  const pad = h => String(h).padStart(2, '0');
+  let day = 'all';
+
+  function el(tag, a, p) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  function txt(p, x, y, s, a = {}) { const t = el('text', Object.assign({ x, y, 'text-anchor': 'middle' }, a), p); t.textContent = s; return t; }
+  const pol = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
+  function arc(r, a0, a1) {
+    const [x0, y0] = pol(r, a0), [x1, y1] = pol(r, a1);
+    return `M${x0.toFixed(2)},${y0.toFixed(2)}A${r},${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}`;
+  }
+  function showTip(e, html) {
+    tip.innerHTML = html; tip.style.opacity = 1;
+    const x = Math.min(e.clientX + 16, innerWidth - tip.offsetWidth - 10), y = Math.min(e.clientY + 16, innerHeight - tip.offsetHeight - 10);
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+  const hideTip = () => tip.style.opacity = 0;
+  function bindTip(node, html) {
+    node.addEventListener('mousemove', e => showTip(e, html()));
+    node.addEventListener('mouseleave', hideTip);
+    node.addEventListener('focus', () => { const b = node.getBoundingClientRect(); showTip({ clientX: b.right, clientY: b.top }, html()); });
+    node.addEventListener('blur', hideTip);
+  }
+
+  function defs(svg) {
+    const d = el('defs', {}, svg);
+    d.innerHTML = `
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="glow-lg" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="16"/></filter>
+      <radialGradient id="orb-v" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#b49bff"/><stop offset=".55" stop-color="#6a3df0"/><stop offset="1" stop-color="#2a1580"/></radialGradient>
+      <radialGradient id="orb-m" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff8ec0"/><stop offset=".5" stop-color="#ff3d8b"/><stop offset="1" stop-color="#5a1a9a"/></radialGradient>
+      <radialGradient id="hub-bg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1b1446"/><stop offset="1" stop-color="#0a0824"/></radialGradient>
+      <linearGradient id="ring-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ee6ff"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ff3d8b"/></linearGradient>
+      <linearGradient id="spark-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3d8b" stop-opacity=".55"/><stop offset="1" stop-color="#6a3df0" stop-opacity="0"/></linearGradient>`;
+  }
+
+  function hub(svg, pct, big, l1, l2, color) {
+    el('circle', { cx: C, cy: C, r: 150, fill: '#6a3df0', opacity: .35, filter: 'url(#glow-lg)' }, svg);
+    for (let i = 0; i < 72; i++) { // tick crown
+      const a = i * 5, long = i % 6 === 0;
+      const [x0, y0] = pol(128, a), [x1, y1] = pol(long ? 142 : 136, a);
+      el('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: '#8b5cf6', 'stroke-opacity': long ? .7 : .3, 'stroke-width': 2 }, svg);
+    }
+    el('circle', { cx: C, cy: C, r: 118, fill: 'url(#hub-bg)', stroke: 'rgba(167,139,250,.25)' }, svg);
+    el('circle', { cx: C, cy: C, r: 100, fill: 'none', stroke: 'rgba(255,255,255,.07)', 'stroke-width': 16 }, svg);
+    const ring = el('path', { d: arc(100, 0, Math.max(0.5, Math.min(359.9, pct * 360))), fill: 'none', stroke: color || 'url(#ring-g)', 'stroke-width': 16, 'stroke-linecap': 'round', filter: 'url(#glow)' }, svg);
+    if (!reduce) { const L = ring.getTotalLength(); ring.style.strokeDasharray = L; ring.style.strokeDashoffset = L; ring.getBoundingClientRect(); ring.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)'; requestAnimationFrame(() => ring.style.strokeDashoffset = 0); }
+    const t = txt(svg, C, C + 8, big, { class: 't-hub', 'font-size': 46 });
+    txt(svg, C, C + 34, l1, { class: 't-lab', 'font-size': 13 });
+    if (l2) txt(svg, C, C + 51, l2, { class: 't-lab', 'font-size': 11.5 });
+    return t;
+  }
+
+  /* ---------------- Overview: radar ---------------- */
+  function radar() {
+    const svg = document.getElementById('radar'); svg.innerHTML = ''; defs(svg);
+    const A = AGG[day];
+    const rates = A.hours.map(h => 100 * h.fraud / h.txns), maxRate = Math.max(...rates);
+    // orbit guides
+    [190, 262, 332].forEach((r, i) => el('circle', { cx: C, cy: C, r, fill: 'none', stroke: 'rgba(167,139,250,' + [.14, .1, .18][i] + ')', 'stroke-dasharray': i === 1 ? '2 6' : '' }, svg));
+    // hour bars on outer ring
+    A.hours.forEach((h, i) => {
+      const r0 = 340, len = 6 + 50 * rates[i] / maxRate, a = i * 15;
+      const [x0, y0] = pol(r0, a), [x1, y1] = pol(r0 + len, a);
+      const hot = rates[i] > 0.5;
+      const ln = el('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: hot ? '#ff3d8b' : '#8b5cf6', 'stroke-width': 9, 'stroke-linecap': 'round', filter: hot ? 'url(#glow)' : '', opacity: hot ? 1 : .75 }, svg);
+      if (i % 3 === 0) { const [tx, ty] = pol(r0 + 78, a); txt(svg, tx, ty + 4, pad(i) + 'h', { class: 't-lab', 'font-size': 13 }); }
+      const hit = el('path', { d: `M${pol(332, a - 7.5).join(',')}L${pol(430, a - 7.5).join(',')}L${pol(430, a + 7.5).join(',')}L${pol(332, a + 7.5).join(',')}Z`, fill: 'transparent', class: 'ring-hit' }, svg);
+      bindTip(hit, () => `<b>${pad(i)}:00 to ${pad(i)}:59</b><br>Fraud rate <b style="color:${hot ? '#ff3d8b' : '#a78bfa'}">${rates[i].toFixed(2)}%</b><br>${h.fraud} frauds in ${num(h.txns)} payments<br>Fraud value ${money(h.fv)}`);
+    });
+    // amount-band orbs
+    const bands = A.bands, maxV = Math.max(...bands.map(b => b.fv)), n = bands.length;
+    const sorted = bands.map(b => b.fv).sort((a, b) => b - a);
+    bands.forEach((b, i) => {
+      const a = i * 360 / n + 22.5, rad = 18 + 42 * Math.sqrt(b.fv / maxV);
+      const [ox, oy] = pol(262, a), [sx, sy] = pol(186, a), [hx, hy] = pol(150, a);
+      const top = b.fv >= sorted[1];
+      el('line', { x1: hx, y1: hy, x2: ox, y2: oy, stroke: top ? '#ff3d8b' : '#8b5cf6', 'stroke-opacity': .55, 'stroke-width': 1.5 }, svg);
+      // satellite: fraud rate in band
+      const rate = 100 * b.fraud / b.txns;
+      el('circle', { cx: sx, cy: sy, r: 21, fill: '#0b0926', stroke: '#3ee6ff', 'stroke-width': 2.5, filter: 'url(#glow)' }, svg);
+      txt(svg, sx, sy + 4, rate.toFixed(2) + '%', { class: 't-val', 'font-size': 10.5 });
+      const g = el('g', { class: 'orb', tabindex: 0, role: 'button', 'aria-label': `${b.b}: ${b.fraud} frauds worth ${money(b.fv)}` }, svg);
+      el('circle', { cx: ox, cy: oy, r: rad * 1.25, fill: top ? '#ff3d8b' : '#6a3df0', opacity: .35, filter: 'url(#glow-lg)' }, g);
+      el('circle', { cx: ox, cy: oy, r: rad, fill: top ? 'url(#orb-m)' : 'url(#orb-v)' }, g);
+      txt(g, ox, oy + (rad > 32 ? -1 : 4), compact(b.fv), { class: 't-val', 'font-size': rad > 32 ? 15 : 11 });
+      if (rad > 32) txt(g, ox, oy + 16, b.fraud + ' frauds', { fill: 'rgba(255,255,255,.75)', 'font-size': 10.5 });
+      // band name outside the orb, away from centre
+      const [lx, ly] = oy < C ? [ox, oy - rad - 9] : [ox, oy + rad + 17];
+      txt(svg, lx, ly, b.b, { class: 't-lab', 'font-size': 12.5, fill: '#cfcaf5' });
+      bindTip(g, () => `<b>Payments ${b.b}</b><br>${b.fraud} frauds of ${num(b.txns)} payments<br>Fraud rate <b style="color:#3ee6ff">${rate.toFixed(3)}%</b><br>Fraud value <b style="color:#ff3d8b">${money(b.fv)}</b> (${(100 * b.fv / A.fraud_value).toFixed(0)}% of all fraud value)`);
+      if (!reduce) { g.style.opacity = 0; g.style.transition = `opacity .5s ${0.15 + i * 0.07}s`; requestAnimationFrame(() => requestAnimationFrame(() => g.style.opacity = 1)); }
+    });
+    hub(svg, 1, (100 * A.fraud / A.txns).toFixed(2) + '%', 'of payments were fraud', `${num(A.fraud)} of ${num(A.txns)}`, 'url(#ring-g)');
+  }
+
+  /* ---------------- Models: concentric rings ---------------- */
+  const famColor = { 'Ensemble': '#3ee6ff', 'Supervised': '#2b9bff', 'Deep learning': '#a78bfa', 'Unsupervised': '#ff3d8b' };
+  function rings() {
+    const svg = document.getElementById('rings'); svg.innerHTML = ''; defs(svg);
+    const rows = Object.entries(RES.models).sort((a, b) => b[1].pr_auc - a[1].pr_auc);
+    const SPAN = 270, r0 = 168, step = 27;
+    // scale guides at 0.25 / 0.5 / 0.75 / 1
+    [0.25, 0.5, 0.75, 1].forEach(v => {
+      const [x0, y0] = pol(r0 - 14, v * SPAN), [x1, y1] = pol(r0 + step * (rows.length - 1) + 14, v * SPAN);
+      el('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: 'rgba(167,139,250,.18)', 'stroke-dasharray': '3 5' }, svg);
+      const [tx, ty] = pol(r0 + step * rows.length + 8, v * SPAN); txt(svg, tx, ty + 4, v.toFixed(2), { class: 't-lab', 'font-size': 11 });
+    });
+    const center = hub(svg, rows[0][1].pr_auc, rows[0][1].pr_auc.toFixed(2), rows[0][0], 'best PR-AUC', '#3ee6ff');
+    const labs = svg.querySelectorAll('.t-lab'); const l1 = labs[labs.length - 2], l2 = labs[labs.length - 1];
+    rows.forEach(([name, r], i) => {
+      const rad = r0 + step * (rows.length - 1 - i), col = famColor[r.family];
+      el('path', { d: arc(rad, 0, SPAN), fill: 'none', stroke: 'rgba(255,255,255,.05)', 'stroke-width': 13, 'stroke-linecap': 'round' }, svg);
+      const p = el('path', { d: arc(rad, 0, Math.max(1, r.pr_auc * SPAN)), fill: 'none', stroke: col, 'stroke-width': 13, 'stroke-linecap': 'round', filter: i < 3 ? 'url(#glow)' : '' }, svg);
+      if (!reduce) { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p.getBoundingClientRect(); p.style.transition = `stroke-dashoffset 1s ${0.08 * i}s cubic-bezier(.2,.8,.2,1)`; requestAnimationFrame(() => p.style.strokeDashoffset = 0); }
+      // label in the open quadrant, left of 12 o'clock
+      const [lx, ly] = pol(rad, 0);
+      txt(svg, lx - 14, ly + 4, name, { 'text-anchor': 'end', fill: i === 0 ? '#ecebff' : '#b9b4e0', 'font-size': 12, 'font-weight': i === 0 ? 600 : 400 });
+      const hit = el('path', { d: arc(rad, 0, SPAN), fill: 'none', stroke: 'transparent', 'stroke-width': 26, class: 'ring-hit', tabindex: 0, 'aria-label': `${name}: PR-AUC ${r.pr_auc.toFixed(3)}` }, svg);
+      const focus = () => { center.textContent = r.pr_auc.toFixed(2); center.setAttribute('fill', col); l1.textContent = name; l2.textContent = `${r.tp} of ${r.tp + r.fn} frauds caught`; };
+      const reset = () => { center.textContent = rows[0][1].pr_auc.toFixed(2); center.removeAttribute('fill'); l1.textContent = rows[0][0]; l2.textContent = 'best PR-AUC'; };
+      hit.addEventListener('mouseenter', focus); hit.addEventListener('focus', focus);
+      hit.addEventListener('mouseleave', reset); hit.addEventListener('blur', reset);
+      bindTip(hit, () => `<b>${name}</b> <span style="color:${col}">${r.family}</span><br>PR-AUC <b>${r.pr_auc.toFixed(3)}</b>, ROC-AUC ${r.roc_auc.toFixed(3)}<br>Precision ${(100 * r.precision).toFixed(0)}%, recall ${(100 * r.recall).toFixed(0)}%<br>Training time ${r.family === 'Ensemble' ? 'combines three models' : r.train_seconds + 's'}`);
+    });
+  }
+
+  /* ---------------- Alert desk ---------------- */
+  const CAP = RES.capacity, TOTAL_FRAUD = RES.dataset.test_fraud, TOTAL_USD = RES.dataset.test_fraud_usd;
+  function desk(idx) {
+    const svg = document.getElementById('desk'); svg.innerHTML = ''; defs(svg);
+    const c = CAP[idx];
+    el('circle', { cx: C, cy: C, r: 300, fill: 'none', stroke: 'rgba(167,139,250,.12)' }, svg);
+    // 94 frauds on two staggered orbits
+    for (let i = 0; i < TOTAL_FRAUD; i++) {
+      const a = i * 360 / TOTAL_FRAUD, r = i % 2 ? 268 : 300, caught = i < c.fraud_caught;
+      const [x, y] = pol(r, a);
+      el('circle', { cx: x, cy: y, r: caught ? 8 : 6, fill: caught ? '#3ee6ff' : 'transparent', stroke: caught ? '#3ee6ff' : 'rgba(255,61,139,.7)', 'stroke-width': 2, filter: caught ? 'url(#glow)' : '' }, svg);
+    }
+    // alerts reviewed as an outer tick band
+    const shown = Math.min(c.alerts_reviewed, 200);
+    for (let i = 0; i < shown; i++) {
+      const a = i * 360 / shown, [x0, y0] = pol(352, a), [x1, y1] = pol(366, a);
+      el('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: '#8b5cf6', 'stroke-opacity': .55, 'stroke-width': 2 }, svg);
+    }
+    txt(svg, C, 66, c.alerts_reviewed > 200 ? `${num(c.alerts_reviewed)} alerts reviewed (outer ring shows the first 200)` : `${num(c.alerts_reviewed)} alerts reviewed`, { class: 't-lab', 'font-size': 13 });
+    hub(svg, c.usd_saved / TOTAL_USD, Math.round(100 * c.usd_saved / TOTAL_USD) + '%', 'of fraud value stopped', `${money(c.usd_saved)} of ${money(TOTAL_USD)}`, 'url(#ring-g)');
+    // side figures
+    const [lx, ly] = [C - 400, C + 340], [rx, ry] = [C + 400, C + 340];
+    txt(svg, lx, ly, `${c.fraud_caught} of ${TOTAL_FRAUD}`, { 'text-anchor': 'start', class: 't-val', 'font-size': 26, fill: '#3ee6ff' });
+    txt(svg, lx, ly + 22, 'frauds caught', { 'text-anchor': 'start', class: 't-lab', 'font-size': 13 });
+    txt(svg, rx, ry, `${Math.round(100 * c.precision)}%`, { 'text-anchor': 'end', class: 't-val', 'font-size': 26 });
+    txt(svg, rx, ry + 22, 'of alerts were real fraud', { 'text-anchor': 'end', class: 't-lab', 'font-size': 13 });
+    document.getElementById('n-alerts').textContent = num(c.alerts_reviewed);
+    const cap = document.getElementById('cap'); cap.style.setProperty('--p', (100 * idx / (CAP.length - 1)) + '%');
+    cap.setAttribute('aria-valuetext', `${c.alerts_reviewed} alerts, ${c.fraud_caught} frauds caught`);
+  }
+  document.getElementById('cap-ticks').innerHTML = CAP.map(c => `<span>${num(c.alerts_reviewed)}</span>`).join('');
+  document.getElementById('cap').addEventListener('input', e => desk(+e.target.value));
+
+  /* ---------------- Side panels ---------------- */
+  function panels() {
+    const A = AGG[day];
+    document.getElementById('k-value').textContent = compact(A.value);
+    document.getElementById('k-sub').innerHTML = `${num(A.txns)} payments, <b>${money(A.fraud_value)}</b> lost to fraud`;
+    // sparkline: fraud cases per hour
+    const sp = document.getElementById('spark'); sp.innerHTML = ''; defs(sp);
+    const vals = A.hours.map(h => h.fraud), mx = Math.max(...vals);
+    const pts = vals.map((v, i) => [i * 300 / 23, 80 - 72 * v / mx]);
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('');
+    el('path', { d: line + 'L300,86L0,86Z', fill: 'url(#spark-g)' }, sp);
+    el('path', { d: line, fill: 'none', stroke: '#ff3d8b', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke' }, sp);
+    // band list
+    document.getElementById('band-list').innerHTML = A.bands.map(b => `<li><i></i><span>${b.b}</span><span>${(100 * b.fraud / A.fraud).toFixed(0)}%</span><span>${b.fraud}</span></li>`).join('');
+    // tiles
+    const rate = A.fraud / A.txns;
+    document.getElementById('t-rate').textContent = (100 * rate).toFixed(2) + '%';
+    document.getElementById('t-rate-l').textContent = `1 in ${Math.round(1 / rate)} payments`;
+    const rates = A.hours.map(h => h.fraud / h.txns), pk = rates.indexOf(Math.max(...rates));
+    document.getElementById('t-peak').textContent = pad(pk) + ':00';
+    document.getElementById('t-peak-l').textContent = `${(100 * rates[pk]).toFixed(2)}% fraud rate, ${Math.round(rates[pk] / rate)}× the daily average`;
+    document.getElementById('t-med').textContent = money(A.median_fraud, 2);
+    document.getElementById('t-avgf').textContent = money(A.avg_fraud);
+    document.getElementById('t-avgg').textContent = money(A.avg_genuine);
+  }
+
+  /* ---------------- Controls ---------------- */
+  document.querySelectorAll('.day').forEach(b => b.addEventListener('click', () => {
+    day = b.dataset.day;
+    document.querySelectorAll('.day').forEach(x => x.setAttribute('aria-pressed', x === b));
+    panels(); radar();
+  }));
+  const tabs = [...document.querySelectorAll('.tab')];
+  function openView(name) {
+    tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.view === name));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
+    if (name === 'overview') radar(); if (name === 'models') rings(); if (name === 'alerts') desk(+document.getElementById('cap').value);
+    hideTip();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => openView(t.dataset.view));
+    t.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); openView(n.dataset.view);
+    });
+  });
+  panels(); radar();
+})();
+
+</script>
+<script data-goatcounter="https://kmportfolio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
