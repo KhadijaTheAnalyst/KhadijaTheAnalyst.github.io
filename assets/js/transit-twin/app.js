@@ -1043,8 +1043,9 @@ window.addEventListener('resize', resize);
 
 const clock = new THREE.Clock();
 let panelAcc = 0, first = true;
-function frame() {
-  const dt = Math.min(clock.getDelta(), 0.1);
+let manual = false; // frame-by-frame capture mode (used to record videos)
+function frame(fixedDt) {
+  const dt = typeof fixedDt === 'number' ? fixedDt : Math.min(clock.getDelta(), 0.1);
   if (state.playing) {
     state.t += dt * SPEEDS[state.speedIdx] / 1.1;
     if (state.t >= S.HOURS - 0.001) { state.t = S.HOURS - 0.001; setPlaying(false); }
@@ -1064,7 +1065,7 @@ function frame() {
   panelAcc += dt;
   if (panelAcc > 0.1) { panelAcc = 0; renderPanels(); updateTip(); }
   if (first) { first = false; $('loader').classList.add('done'); }
-  requestAnimationFrame(frame);
+  if (!manual) requestAnimationFrame(() => frame());
 }
 
 // ---------------------------------------------------------------- boot
@@ -1074,5 +1075,6 @@ renderDecision();
 setTab(new URLSearchParams(location.search).get('tab') || 'operations');
 resize();
 renderPanels();
-requestAnimationFrame(frame);
-window.__twin = { state, setTime, setTab, setPlaying, setPreview, setFilter, flyToStop };
+requestAnimationFrame(() => frame());
+window.__twin = { state, setTime, setTab, setPlaying, setPreview, setFilter, flyToStop,
+  manual: () => { manual = true; }, tick: dt => frame(dt) };
