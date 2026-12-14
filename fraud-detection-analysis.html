@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Catching Card Fraud: Random Forests vs. Deep Learning | Khadija Mustafa</title>
+<meta name="description" content="Nine fraud-detection models on 284,807 real card transactions: Isolation Forest, autoencoder, logistic regression, random forest, gradient boosting, MLP, 1D CNN and a GRU recurrent network, compared on a held-out future period." />
+<meta property="og:title" content="Catching Card Fraud: Random Forests vs. Deep Learning" />
+<meta property="og:description" content="Supervised, unsupervised, CNN and RNN models compared on 284,807 real card transactions." />
+<meta property="og:image" content="https://khadijatheanalyst.github.io/images/share-card.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #080c10;
+  --bg2: #0e1318;
+  --bg3: #141a22;
+  --card: #111720;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #e8edf3;
+  --muted: #7a8a9a;
+  --accent: #4fd8c4;
+  --accent2: #7eb8f7;
+  --accent3: #f7c06e;
+  --red: #f27d7d;
+  --serif: 'DM Serif Display', Georgia, serif;
+  --sans: 'DM Sans', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.7; overflow-x: hidden; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem; height: 64px;
+  background: rgba(8,12,16,0.85); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { font-family: var(--serif); font-size: 1.1rem; color: var(--text); text-decoration: none; letter-spacing: 0.01em; }
+.nav-logo span { color: var(--accent); }
+.nav-back { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: color 0.2s; letter-spacing: 0.03em; }
+.nav-back:hover { color: var(--accent); }
+
+/* ARTICLE HERO */
+.article-hero {
+  padding: 120px 2.5rem 60px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.article-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.article-label { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.article-label::before { content: ''; width: 18px; height: 1px; background: var(--accent); }
+.article-date { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+.article-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 0.7rem; font-family: var(--mono); padding: 3px 9px; border-radius: 4px; background: rgba(79,216,196,0.1); color: var(--accent); border: 1px solid rgba(79,216,196,0.2); }
+.tag.amber { background: rgba(247,192,110,0.1); color: var(--accent3); border-color: rgba(247,192,110,0.2); }
+.tag.blue { background: rgba(126,184,247,0.1); color: var(--accent2); border-color: rgba(126,184,247,0.2); }
+
+h1.article-title {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.15;
+  margin-bottom: 1rem;
+}
+h1.article-title em { font-style: italic; color: var(--accent); }
+.article-subtitle { color: var(--muted); font-size: 1.05rem; line-height: 1.75; margin-bottom: 2rem; }
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border); max-width: 800px; margin: 0 auto; }
+
+/* ARTICLE BODY */
+.article-body {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 3rem 2.5rem 5rem;
+}
+
+/* INFOGRAPHIC */
+.infographic-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 3rem;
+}
+.infographic-wrap img {
+  width: 100%;
+  display: block;
+}
+.infographic-caption {
+  padding: 1rem 1.5rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  border-top: 1px solid var(--border);
+}
+
+/* POST CONTENT */
+.post-intro {
+  font-size: 1.1rem;
+  line-height: 1.85;
+  color: var(--text);
+  margin-bottom: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+.post-intro em { font-style: italic; color: var(--muted); }
+
+.post-section { margin-bottom: 2rem; }
+.post-section h2 {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.post-section p {
+  color: var(--muted);
+  line-height: 1.8;
+  font-size: 0.95rem;
+  margin-bottom: 0.75rem;
+}
+.post-section p strong { color: var(--text); font-weight: 600; }
+
+/* STAT CALLOUTS */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.stat-chip {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  text-align: center;
+}
+.stat-chip .num {
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-chip .num.amber { color: var(--accent3); }
+.stat-chip .num.blue { color: var(--accent2); }
+.stat-chip .lbl {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* CHEAT SHEET */
+.cheat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+}
+.cheat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+.cheat-card.yes { border-color: rgba(79,216,196,0.3); }
+.cheat-card.no { border-color: rgba(242,125,125,0.2); }
+.cheat-label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+.cheat-label.yes { color: var(--accent); }
+.cheat-label.no { color: var(--red); }
+.cheat-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cheat-list li {
+  font-size: 0.85rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cheat-list li::before { font-size: 0.75rem; }
+.cheat-card.yes .cheat-list li::before { content: '✓'; color: var(--accent); }
+.cheat-card.no .cheat-list li::before { content: '✗'; color: var(--red); }
+
+/* PRICE CALLOUT */
+.price-callout {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.price-item { text-align: center; flex: 1; min-width: 120px; }
+.price-item .price { font-family: var(--serif); font-size: 2rem; color: var(--accent3); line-height: 1; margin-bottom: 4px; }
+.price-item .price.muted { color: var(--muted); }
+.price-item .label { font-size: 0.75rem; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.price-vs { font-family: var(--serif); font-size: 1.2rem; color: var(--border2); }
+
+/* CONCLUSION */
+.conclusion {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  margin: 2.5rem 0;
+  font-size: 1rem;
+  line-height: 1.85;
+  color: var(--text);
+  font-style: italic;
+  font-family: var(--serif);
+}
+
+/* SOURCES */
+.sources {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-top: 3rem;
+}
+.sources h3 {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+.sources ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.sources li { font-size: 0.82rem; color: var(--muted); line-height: 1.6; padding-left: 1rem; border-left: 2px solid var(--border2); }
+.sources li strong { color: var(--text); }
+.sources .note { font-size: 0.75rem; color: var(--muted); margin-top: 1rem; font-family: var(--mono); font-style: italic; }
+
+/* LINKEDIN CTA */
+.linkedin-cta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: rgba(126,184,247,0.05);
+  border: 1px solid rgba(126,184,247,0.2);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin: 2rem 0;
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+.linkedin-cta:hover { border-color: var(--accent2); }
+.linkedin-cta .li-icon { font-size: 1.5rem; flex-shrink: 0; }
+.linkedin-cta .li-text { font-size: 0.875rem; color: var(--muted); }
+.linkedin-cta .li-text strong { display: block; color: var(--accent2); font-size: 0.9rem; margin-bottom: 2px; }
+
+/* FOOTER */
+footer { border-top: 1px solid var(--border); padding: 2rem 2.5rem; }
+.footer-inner { max-width: 800px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.footer-copy { font-size: 0.8rem; color: var(--muted); }
+.footer-copy a { color: var(--accent); text-decoration: none; }
+.footer-links { display: flex; gap: 1.5rem; }
+.footer-links a { font-size: 0.8rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: var(--accent); }
+
+@media (max-width: 640px) {
+  nav { padding: 0 1.25rem; }
+  .article-hero, .article-body { padding-left: 1.25rem; padding-right: 1.25rem; }
+  .cheat-grid { grid-template-columns: 1fr; }
+  .price-callout { flex-direction: column; gap: 1rem; }
+  .price-vs { transform: rotate(90deg); }
+}
+
+/* ---------- fraud case study additions ---------- */
+.article-body { max-width: 860px; }
+.viz-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem 1.25rem 1rem; margin: 1.5rem 0 2rem; }
+.viz-title { font-family: var(--sans); font-weight: 600; font-size: 0.95rem; color: var(--text); margin-bottom: 2px; }
+.viz-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.75rem; }
+.viz-note { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); margin-top: 0.5rem; }
+.viz { width: 100%; }
+.viz svg { display: block; overflow: visible; }
+.viz .grid { stroke: rgba(255,255,255,0.06); stroke-width: 1; }
+.viz .axis { stroke: rgba(255,255,255,0.22); stroke-width: 1; }
+.viz .tick { fill: var(--muted); font: 11px var(--mono); }
+.viz .lbl { fill: var(--muted); font: 12px var(--sans); }
+.viz .lbl.strong { fill: var(--text); font-weight: 600; }
+.viz .val { fill: var(--text); font: 11px var(--mono); }
+.viz .bar { fill: #338ced; }
+.viz .bar.hot { fill: #e76624; }
+.viz .bar.fam-supervised { fill: #338ced; }
+.viz .bar.fam-deep { fill: #9887ef; }
+.viz .bar.fam-ensemble { fill: #00a888; }
+.viz .bar.fam-unsupervised { fill: #e76624; }
+.viz .hit { fill: transparent; cursor: crosshair; }
+.viz .hit:hover + * { opacity: 1; }
+.viz .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.viz .cross { stroke: rgba(255,255,255,0.35); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
+.viz .dot { stroke: var(--card); stroke-width: 2; pointer-events: none; }
+.s1 { stroke: #00a888; fill: #00a888; background: #00a888; }
+.s2 { stroke: #9887ef; fill: #9887ef; background: #9887ef; }
+.s3 { stroke: #338ced; fill: #338ced; background: #338ced; }
+.s4 { stroke: #e76624; fill: #e76624; background: #e76624; }
+.viz .line.s1, .viz .line.s2, .viz .line.s3, .viz .line.s4 { fill: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.6rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend em { font-style: normal; font-family: var(--mono); color: var(--text); font-size: 0.72rem; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+#viz-tip { position: fixed; z-index: 200; pointer-events: none; opacity: 0; transition: opacity .12s; background: #1b2330; border: 1px solid var(--border2); border-radius: 8px; padding: 8px 10px; font-size: 0.78rem; line-height: 1.5; color: var(--text); max-width: 300px; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+#viz-tip b { font-weight: 600; }
+.method-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; margin: 1.25rem 0 1.5rem; }
+.method-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; }
+.method-card h3 { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px; }
+.method-card ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.method-card li { font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
+.method-card li strong { color: var(--text); font-weight: 600; }
+.tbl-wrap { overflow-x: auto; margin: 1rem 0 0.5rem; border: 1px solid var(--border); border-radius: 12px; }
+table.results { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 640px; }
+table.results th { text-align: right; font-family: var(--mono); font-weight: 500; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 0.7rem 0.8rem; background: var(--bg3); border-bottom: 1px solid var(--border); }
+table.results td { text-align: right; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border); color: var(--text); font-family: var(--mono); font-size: 0.78rem; }
+table.results th:first-child, table.results td:first-child { text-align: left; font-family: var(--sans); font-size: 0.84rem; }
+table.results tr:last-child td { border-bottom: 0; }
+table.results tr.best td { background: rgba(79,216,196,0.06); }
+table.results td .fam { display: block; font-family: var(--mono); font-size: 0.66rem; color: var(--muted); }
+details.tbl { margin-top: 0.75rem; }
+details.tbl summary { cursor: pointer; font-family: var(--mono); font-size: 0.72rem; color: var(--accent2); }
+.callout { border-left: 3px solid var(--accent3); background: rgba(247,192,110,0.06); padding: 0.9rem 1.1rem; border-radius: 0 10px 10px 0; margin: 1.25rem 0; font-size: 0.9rem; color: var(--text); line-height: 1.7; }
+.callout strong { color: var(--accent3); }
+.code-links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0; }
+.code-link { display: inline-flex; align-items: center; gap: 8px; padding: 0.65rem 1rem; border-radius: 10px; border: 1px solid var(--border2); color: var(--text); text-decoration: none; font-size: 0.85rem; transition: border-color .2s, color .2s; }
+.code-link:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">Khadija <span>The Analyst</span></a>
+  <a class="nav-back" href="index.html#projects">← Back to projects</a>
+</nav>
+
+<div class="article-hero">
+  <div class="article-meta">
+    <div class="article-label">Machine Learning</div>
+    <span class="article-date">December 2026 · Luxembourg</span>
+  </div>
+  <div class="article-tags" style="margin-bottom:1.25rem;">
+    <span class="tag">284,807 Transactions</span>
+    <span class="tag amber">9 Models</span>
+    <span class="tag blue">Python · scikit-learn · PyTorch</span>
+    <span class="tag">Fraud Analytics</span>
+  </div>
+  <h1 class="article-title">Catching Card Fraud: <em>Do You Really Need Deep Learning?</em></h1>
+  <p class="article-subtitle">A financial dashboard tells you how much money came in. I wanted to know which of those transactions should never have happened, so I put random forests, autoencoders, a CNN and an RNN head to head on real card data.</p>
+</div>
+
+<div class="divider"></div>
+
+<div class="article-body">
+
+  <div class="post-intro">
+    I came across a beautiful Excel financial dashboard: income by source, by country, by month. It answers "how are we doing?" brilliantly. But every finance team eventually has a different question: <strong>which of these transactions are fraud?</strong><br><br>
+    A dashboard can't answer that. A model can. So I took a public dataset of <strong>284,807 real card transactions</strong> and trained nine different models, from a simple logistic regression to a recurrent neural network, to see what actually works.<br><br>
+    <em>Spoiler: the fancy models are good, but they aren't the reason this works.</em>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-chip"><div class="num">284,807</div><div class="lbl">Card transactions</div></div>
+    <div class="stat-chip"><div class="num amber">0.17%</div><div class="lbl">Are fraud (492)</div></div>
+    <div class="stat-chip"><div class="num blue">9</div><div class="lbl">Models compared</div></div>
+    <div class="stat-chip"><div class="num">78%</div><div class="lbl">Fraud value stopped from 100 alerts</div></div>
+  </div>
+
+  <div class="post-section">
+    <h2>The data: a needle in a haystack</h2>
+    <p>The <strong>Credit Card Fraud Detection</strong> dataset (ULB Machine Learning Group &amp; Worldline) holds two days of transactions made by European cardholders in September 2013. Only <strong>492 of 284,807</strong> are fraud: 1 in every 580.</p>
+    <p>For privacy, the bank transformed 28 of the original columns with PCA into anonymous features <code>V1</code>–<code>V28</code>. Only the <strong>amount</strong> and the <strong>time</strong> are in raw form. That limits how much business interpretation is possible, but it's real data with real fraud.</p>
+    <div class="callout"><strong>Why accuracy is useless here:</strong> a model that predicts "not fraud" for every transaction is 99.83% accurate and catches nothing. I evaluate every model on <strong>PR-AUC</strong> (how cleanly it ranks the fraud above the genuine transactions) and on what it means operationally: how many alerts, how much fraud caught, how many dollars stopped.</div>
+  </div>
+
+  <div class="post-section">
+    <h2>Fraud happens while you sleep</h2>
+    <p>Before any modelling, the simplest analysis already shows a pattern. At 2 a.m. the fraud rate hits <strong>1.71%</strong>, about <strong>35× the 10 a.m. rate</strong> (0.05%), and 4 a.m. is above 1% too. Genuine customers are asleep, so the fraud stands out in a thin stream of traffic.</p>
+    <div class="viz-card">
+      <div class="viz-title">Fraud rate by hour of day</div>
+      <div class="viz-sub">Share of transactions that were fraud, all 284,807 transactions. Hours above 0.5% are highlighted.</div>
+      <div class="viz" id="chart-hour" aria-label="Bar chart: fraud rate by hour of day, peaking at 1.71% at 2am versus 0.05% at 10am"></div>
+      <div class="viz-note">Hour is derived from seconds elapsed since the first transaction, so it is approximate clock time.</div>
+    </div>
+    <p>Amounts tell a second story: transactions <strong>under $1</strong> are fraud at 0.40%, more than twice the overall rate. That's the classic <strong>card-testing</strong> pattern: a criminal checks that a stolen card works with a tiny charge before spending big.</p>
+  </div>
+
+  <div class="post-section">
+    <h2>Nine models, three schools of thought</h2>
+    <p>Fraud detection isn't one technique. I tested three families of approaches that a real fraud team would consider:</p>
+    <div class="method-grid">
+      <div class="method-card">
+        <h3 style="color:#e76624;"><span class="sw s4"></span>Unsupervised</h3>
+        <ul>
+          <li><strong>Isolation Forest:</strong> randomly splits the data and flags points that get isolated quickly.</li>
+          <li><strong>Autoencoder:</strong> a neural net trained only on genuine transactions. Fraud "doesn't reconstruct well".</li>
+          <li><em>No fraud labels needed.</em></li>
+        </ul>
+      </div>
+      <div class="method-card">
+        <h3 style="color:#338ced;"><span class="sw s3"></span>Supervised</h3>
+        <ul>
+          <li><strong>Logistic Regression:</strong> the transparent baseline.</li>
+          <li><strong>Random Forest:</strong> 300 decision trees that vote.</li>
+          <li><strong>Gradient Boosting:</strong> trees built one after another, each correcting the last.</li>
+        </ul>
+      </div>
+      <div class="method-card">
+        <h3 style="color:#9887ef;"><span class="sw s2"></span>Deep learning</h3>
+        <ul>
+          <li><strong>MLP:</strong> a standard feed-forward neural network.</li>
+          <li><strong>1D CNN:</strong> convolutional filters slide across each transaction's features.</li>
+          <li><strong>GRU (RNN):</strong> scores each transaction in the context of the 15 before it.</li>
+        </ul>
+      </div>
+    </div>
+    <p>Finally, an <strong>ensemble</strong> averages the rankings of Random Forest, Gradient Boosting and the MLP.</p>
+    <p><strong>A fair test:</strong> I didn't shuffle the data. Models trained on the first 75% of the timeline and were tested on the <strong>final ~9 hours they had never seen</strong> (71,202 transactions, 94 frauds). That's how a deployed model is actually used: learn from the past, predict the future.</p>
+  </div>
+
+  <div class="post-section">
+    <h2>The results: the top seven are nearly tied</h2>
+    <p>Every model that learned from labels landed between <strong>0.77 and 0.82 PR-AUC</strong>. The ensemble came first, with Random Forest a whisker behind, and the three deep-learning models sat right in the middle of the pack.</p>
+    <div class="viz-card">
+      <div class="viz-title">How well each model ranks fraud (PR-AUC, test period)</div>
+      <div class="viz-sub">1.0 = every fraud ranked above every genuine transaction. Hover a bar for alerts, precision and recall.</div>
+      <div class="legend">
+        <span><i class="sw" style="background:#00a888"></i>Ensemble</span>
+        <span><i class="sw" style="background:#338ced"></i>Supervised</span>
+        <span><i class="sw" style="background:#9887ef"></i>Deep learning</span>
+        <span><i class="sw" style="background:#e76624"></i>Unsupervised</span>
+      </div>
+      <div class="viz" id="chart-models" aria-label="Horizontal bar chart of PR-AUC by model"></div>
+      <details class="tbl">
+        <summary>Show full results table</summary>
+        <div class="tbl-wrap"><table class="results" id="results-table"></table></div>
+        <div class="viz-note">Alerts, precision and recall use a threshold tuned on a separate validation slice (best F1), then applied unchanged to the test period.</div>
+      </details>
+    </div>
+    <p>With only 94 fraud cases in the test window, a gap of 0.02 is within the noise. The honest reading: <strong>the model family matters far less than the setup</strong>. Even plain logistic regression trained in under a second and scored 0.77.</p>
+  </div>
+
+  <div class="post-section">
+    <h2>Why didn't the CNN and RNN win?</h2>
+    <p>Not because they're bad. They're simply built for structure this dataset doesn't have:</p>
+    <p><strong>CNNs</strong> look for local patterns in neighbouring values, like pixels in an image. The PCA features here have no natural order, so "neighbouring" means nothing. In a bank, a CNN shines on <strong>cheque images, ID documents and signatures</strong>.</p>
+    <p><strong>RNNs</strong> read sequences. Their real strength is a single <strong>customer's</strong> history: "this card has never been used abroad, and now it's made five purchases in three countries in ten minutes". This dataset has no card IDs, so my GRU could only see the global stream of transactions. Even so, it reached 0.81. With per-card sequences, this is where I'd expect deep learning to pull ahead.</p>
+  </div>
+
+  <div class="post-section">
+    <h2>Precision vs. recall: the real trade-off</h2>
+    <p>Every fraud system has the same dial: catch more fraud, and you also flag more innocent customers. The curves show how each approach handles that trade-off.</p>
+    <div class="viz-card">
+      <div class="viz-title">Precision–recall curves on the test period</div>
+      <div class="viz-sub">Higher and further right is better. Hover to compare models at the same catch rate.</div>
+      <div class="legend" id="pr-legend"></div>
+      <div class="viz" id="chart-pr" aria-label="Line chart of precision versus recall for four models"></div>
+    </div>
+    <p>The supervised curves hold <strong>near-100% precision until roughly two-thirds of all fraud is caught</strong>: the first alerts are almost always genuine fraud. The autoencoder, which never saw a fraud label, starts much lower but still finds most of the fraud. That makes it a useful <strong>safety net for new fraud patterns</strong> no labelled model has seen yet.</p>
+  </div>
+
+  <div class="post-section">
+    <h2>What a fraud manager actually wants to know</h2>
+    <p>An AUC score doesn't staff a team. The real question is: <strong>"If my analysts can review N alerts, how much fraud do we stop?"</strong> I ranked the test period by the ensemble's score and counted.</p>
+    <div class="viz-card">
+      <div class="viz-title">Share of fraud value stopped vs. number of alerts reviewed</div>
+      <div class="viz-sub">Test period: 71,202 transactions, 94 frauds worth $10,839.</div>
+      <div class="viz" id="chart-capacity" aria-label="Bar chart of fraud value stopped by alerts reviewed"></div>
+      <div class="viz-note">x-axis: top-N highest-scoring transactions reviewed.</div>
+    </div>
+    <p>Reviewing just <strong>100 of 71,202 transactions (0.14%)</strong> catches <strong>74 of 94 frauds</strong> and stops <strong>78% of the fraud value</strong>. After about 100 alerts the returns flatten: the remaining frauds look so much like genuine purchases that doubling the team would barely move the number. That's a staffing decision you can defend with data.</p>
+  </div>
+
+  <div class="post-section">
+    <h2>Which signals matter?</h2>
+    <p>Permutation importance measures how much the Random Forest's PR-AUC drops when a feature is scrambled. Two anonymised components, <strong>V14</strong> and <strong>V4</strong>, carry most of the signal, followed by the transaction <strong>amount</strong>.</p>
+    <div class="viz-card">
+      <div class="viz-title">Top features: drop in PR-AUC when shuffled</div>
+      <div class="viz-sub">Random Forest, test period. Bigger drop = more important.</div>
+      <div class="viz" id="chart-imp" aria-label="Horizontal bar chart of feature importance"></div>
+    </div>
+    <p>Because the features are anonymised, I can't say <em>what</em> V14 is (perhaps merchant category, or distance from home). In a real bank engagement, explaining these drivers to the fraud and compliance teams would be the next step. Regulators expect a bank to explain why its models flag a customer.</p>
+  </div>
+
+  <div class="post-section">
+    <h2>What I'd take into a real project</h2>
+    <div class="cheat-grid">
+      <div class="cheat-card yes">
+        <div class="cheat-label yes">Do</div>
+        <ul class="cheat-list">
+          <li>Split by time, never randomly</li>
+          <li>Judge on PR-AUC and alerts, not accuracy</li>
+          <li>Start with logistic regression and random forest</li>
+          <li>Set the threshold from team capacity</li>
+          <li>Run an unsupervised model as a safety net</li>
+        </ul>
+      </div>
+      <div class="cheat-card no">
+        <div class="cheat-label no">Don't</div>
+        <ul class="cheat-list">
+          <li>Trust 99.8% accuracy or 0.98 ROC-AUC</li>
+          <li>Reach for deep learning without sequence or image data</li>
+          <li>Crown a winner on 0.02 of PR-AUC</li>
+          <li>Ship a model without drift monitoring</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="conclusion">
+    "A dashboard shows you the money. A model shows you the money that shouldn't be there. And the simplest models that are set up honestly get you most of the way."
+  </div>
+
+  <div class="code-links">
+    <a class="code-link" href="https://github.com/KhadijaTheAnalyst/KhadijaTheAnalyst.github.io/blob/main/fraud-detection/fraud_detection.ipynb" target="_blank" rel="noopener">📓 Full notebook (Python · scikit-learn · PyTorch)</a>
+    <a class="code-link" href="fraud-detection/results/fraud_results.json" target="_blank" rel="noopener">📊 Results data (JSON)</a>
+  </div>
+
+  <div class="sources">
+    <h3>📚 Data &amp; Method</h3>
+    <ul>
+      <li><strong>Dataset:</strong> Credit Card Fraud Detection, ULB Machine Learning Group &amp; Worldline. Dal Pozzolo et al. (2015), <em>Calibrating Probability with Undersampling for Unbalanced Classification</em>, IEEE SSCI. Distributed under the Open Database License.</li>
+      <li><strong>Split:</strong> chronological. Train 185,124 rows (368 fraud) · validation 28,481 (30 fraud) · test 71,202 (94 fraud).</li>
+      <li><strong>Models:</strong> scikit-learn 1.10 (Isolation Forest, Logistic Regression, Random Forest, HistGradientBoosting); PyTorch 2.15 (autoencoder, MLP, 1D CNN, GRU). Neural nets use weighted cross-entropy and early stopping on validation PR-AUC.</li>
+      <li><strong>Limitations:</strong> two days of data, anonymised features, no customer IDs, one time split, a small number of test frauds. Results are indicative, not a production benchmark.</li>
+    </ul>
+    <p class="note">* Inspiration: an Excel financial-statistics dashboard tutorial. This analysis uses an independent public dataset.</p>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-copy">© 2026 <a href="index.html">Khadija Mustafa</a>. Data analyst · Luxembourg.</div>
+    <div class="footer-links">
+      <a href="https://www.linkedin.com/in/khadija-mustafa-98344527b/" target="_blank">LinkedIn</a>
+      <a href="https://github.com/KhadijaTheAnalyst/" target="_blank">GitHub</a>
+      <a href="mailto:engr.khadija.hussain@gmail.com">Email</a>
+    </div>
+  </div>
+</footer>
+
+<div id="viz-tip" role="tooltip"></div>
+<script type="application/json" id="fraud-data">{"dataset":{"rows":284807,"fraud":492,"fraud_rate":0.00173,"test_rows":71202,"test_fraud":94,"test_fraud_usd":10839.13},"by_hour":[{"hour":0,"txns":7695,"fraud":6,"rate":0.078},{"hour":1,"txns":4220,"fraud":10,"rate":0.237},{"hour":2,"txns":3328,"fraud":57,"rate":1.7127},{"hour":3,"txns":3492,"fraud":17,"rate":0.4868},{"hour":4,"txns":2209,"fraud":23,"rate":1.0412},{"hour":5,"txns":2990,"fraud":11,"rate":0.3679},{"hour":6,"txns":4101,"fraud":9,"rate":0.2195},{"hour":7,"txns":7243,"fraud":23,"rate":0.3175},{"hour":8,"txns":10276,"fraud":9,"rate":0.0876},{"hour":9,"txns":15838,"fraud":16,"rate":0.101},{"hour":10,"txns":16598,"fraud":8,"rate":0.0482},{"hour":11,"txns":16856,"fraud":53,"rate":0.3144},{"hour":12,"txns":15420,"fraud":17,"rate":0.1102},{"hour":13,"txns":15365,"fraud":17,"rate":0.1106},{"hour":14,"txns":16570,"fraud":23,"rate":0.1388},{"hour":15,"txns":16461,"fraud":26,"rate":0.1579},{"hour":16,"txns":16453,"fraud":22,"rate":0.1337},{"hour":17,"txns":16166,"fraud":29,"rate":0.1794},{"hour":18,"txns":17039,"fraud":33,"rate":0.1937},{"hour":19,"txns":15649,"fraud":19,"rate":0.1214},{"hour":20,"txns":16756,"fraud":18,"rate":0.1074},{"hour":21,"txns":17703,"fraud":16,"rate":0.0904},{"hour":22,"txns":15441,"fraud":9,"rate":0.0583},{"hour":23,"txns":10938,"fraud":21,"rate":0.192}],"by_amount":[{"band":"<$1","txns":16804,"fraud":68,"rate":0.4047},{"band":"$1\u201310","txns":80510,"fraud":181,"rate":0.2248},{"band":"$10\u201350","txns":92390,"fraud":56,"rate":0.0606},{"band":"$50\u2013100","txns":37718,"fraud":57,"rate":0.1511},{"band":"$100\u2013250","txns":34482,"fraud":56,"rate":0.1624},{"band":"$250\u2013500","txns":13411,"fraud":39,"rate":0.2908},{"band":"$500\u20131k","txns":6423,"fraud":26,"rate":0.4048},{"band":">$1k","txns":3069,"fraud":9,"rate":0.2933}],"models":{"Ensemble (RF+GB+MLP)":{"family":"Ensemble","pr_auc":0.8249,"roc_auc":0.9829,"precision":1.0,"recall":0.5,"alerts":47,"tp":47,"fp":0,"fn":47,"fraud_usd_caught":5858.96,"fraud_usd_total":10839.13,"train_seconds":0.0},"Random Forest":{"family":"Supervised","pr_auc":0.8212,"roc_auc":0.9601,"precision":0.945,"recall":0.734,"alerts":73,"tp":69,"fp":4,"fn":25,"fraud_usd_caught":6873.29,"fraud_usd_total":10839.13,"train_seconds":123.8},"Neural Net (MLP)":{"family":"Deep learning","pr_auc":0.8128,"roc_auc":0.9683,"precision":1.0,"recall":0.574,"alerts":54,"tp":54,"fp":0,"fn":40,"fraud_usd_caught":5790.09,"fraud_usd_total":10839.13,"train_seconds":10.0},"GRU (RNN)":{"family":"Deep learning","pr_auc":0.806,"roc_auc":0.978,"precision":1.0,"recall":0.681,"alerts":64,"tp":64,"fp":0,"fn":30,"fraud_usd_caught":6821.18,"fraud_usd_total":10839.13,"train_seconds":34.6},"1D CNN":{"family":"Deep learning","pr_auc":0.7982,"roc_auc":0.9818,"precision":1.0,"recall":0.628,"alerts":59,"tp":59,"fp":0,"fn":35,"fraud_usd_caught":7141.48,"fraud_usd_total":10839.13,"train_seconds":31.2},"Gradient Boosting":{"family":"Supervised","pr_auc":0.7945,"roc_auc":0.9797,"precision":0.985,"recall":0.681,"alerts":65,"tp":64,"fp":1,"fn":30,"fraud_usd_caught":6539.65,"fraud_usd_total":10839.13,"train_seconds":9.7},"Logistic Regression":{"family":"Supervised","pr_auc":0.7705,"roc_auc":0.9802,"precision":0.926,"recall":0.67,"alerts":68,"tp":63,"fp":5,"fn":31,"fraud_usd_caught":7442.86,"fraud_usd_total":10839.13,"train_seconds":0.9},"Autoencoder":{"family":"Unsupervised","pr_auc":0.1372,"roc_auc":0.9603,"precision":0.152,"recall":0.628,"alerts":389,"tp":59,"fp":330,"fn":35,"fraud_usd_caught":7088.0,"fraud_usd_total":10839.13,"train_seconds":18.3},"Isolation Forest":{"family":"Unsupervised","pr_auc":0.0403,"roc_auc":0.9436,"precision":0.035,"recall":0.66,"alerts":1757,"tp":62,"fp":1695,"fn":32,"fraud_usd_caught":7343.34,"fraud_usd_total":10839.13,"train_seconds":3.7}},"pr_curves":{"Ensemble (RF+GB+MLP)":[[0.0,1.0],[0.017,1.0],[0.034,1.0],[0.051,1.0],[0.068,1.0],[0.085,1.0],[0.102,1.0],[0.119,1.0],[0.136,1.0],[0.153,1.0],[0.169,1.0],[0.186,1.0],[0.203,1.0],[0.22,1.0],[0.237,1.0],[0.254,1.0],[0.271,1.0],[0.288,1.0],[0.305,1.0],[0.322,1.0],[0.339,1.0],[0.356,1.0],[0.373,1.0],[0.39,1.0],[0.407,1.0],[0.424,1.0],[0.441,1.0],[0.458,1.0],[0.475,1.0],[0.492,1.0],[0.508,1.0],[0.525,1.0],[0.542,1.0],[0.559,1.0],[0.576,1.0],[0.593,1.0],[0.61,1.0],[0.627,1.0],[0.644,1.0],[0.661,1.0],[0.678,1.0],[0.695,1.0],[0.712,1.0],[0.729,0.986],[0.746,0.91],[0.763,0.859],[0.78,0.841],[0.797,0.688],[0.814,0.542],[0.831,0.52],[0.847,0.437],[0.864,0.269],[0.881,0.033],[0.898,0.024],[0.915,0.02],[0.932,0.019],[0.949,0.013],[0.966,0.006],[0.983,0.004],[1.0,0.003]],"Random Forest":[[0.0,1.0],[0.017,1.0],[0.034,1.0],[0.051,1.0],[0.068,1.0],[0.085,1.0],[0.102,1.0],[0.119,1.0],[0.136,1.0],[0.153,1.0],[0.169,1.0],[0.186,1.0],[0.203,1.0],[0.22,1.0],[0.237,1.0],[0.254,1.0],[0.271,1.0],[0.288,1.0],[0.305,1.0],[0.322,1.0],[0.339,1.0],[0.356,1.0],[0.373,1.0],[0.39,1.0],[0.407,1.0],[0.424,1.0],[0.441,1.0],[0.458,1.0],[0.475,1.0],[0.492,1.0],[0.508,1.0],[0.525,1.0],[0.542,1.0],[0.559,1.0],[0.576,1.0],[0.593,1.0],[0.61,0.986],[0.627,0.986],[0.644,0.986],[0.661,0.986],[0.678,0.986],[0.695,0.986],[0.712,0.986],[0.729,0.986],[0.746,0.899],[0.763,0.857],[0.78,0.841],[0.797,0.773],[0.814,0.554],[0.831,0.411],[0.847,0.321],[0.864,0.245],[0.881,0.161],[0.898,0.02],[0.915,0.011],[0.932,0.011],[0.949,0.001],[0.966,0.001],[0.983,0.001],[1.0,0.001]],"Neural Net (MLP)":[[0.0,1.0],[0.017,1.0],[0.034,1.0],[0.051,1.0],[0.068,1.0],[0.085,1.0],[0.102,1.0],[0.119,1.0],[0.136,1.0],[0.153,1.0],[0.169,1.0],[0.186,1.0],[0.203,1.0],[0.22,1.0],[0.237,1.0],[0.254,1.0],[0.271,1.0],[0.288,1.0],[0.305,1.0],[0.322,1.0],[0.339,1.0],[0.356,1.0],[0.373,1.0],[0.39,1.0],[0.407,1.0],[0.424,1.0],[0.441,1.0],[0.458,1.0],[0.475,1.0],[0.492,1.0],[0.508,1.0],[0.525,1.0],[0.542,1.0],[0.559,1.0],[0.576,1.0],[0.593,1.0],[0.61,0.984],[0.627,0.984],[0.644,0.984],[0.661,0.955],[0.678,0.941],[0.695,0.905],[0.712,0.905],[0.729,0.896],[0.746,0.877],[0.763,0.867],[0.78,0.796],[0.797,0.738],[0.814,0.606],[0.831,0.399],[0.847,0.325],[0.864,0.087],[0.881,0.06],[0.898,0.013],[0.915,0.011],[0.932,0.007],[0.949,0.004],[0.966,0.003],[0.983,0.003],[1.0,0.003]],"GRU (RNN)":[[0.0,1.0],[0.017,1.0],[0.034,1.0],[0.051,1.0],[0.068,1.0],[0.085,1.0],[0.102,1.0],[0.119,1.0],[0.136,1.0],[0.153,1.0],[0.169,1.0],[0.186,1.0],[0.203,1.0],[0.22,1.0],[0.237,1.0],[0.254,1.0],[0.271,1.0],[0.288,1.0],[0.305,1.0],[0.322,1.0],[0.339,1.0],[0.356,1.0],[0.373,1.0],[0.39,1.0],[0.407,1.0],[0.424,1.0],[0.441,1.0],[0.458,1.0],[0.475,1.0],[0.492,1.0],[0.508,1.0],[0.525,1.0],[0.542,1.0],[0.559,1.0],[0.576,1.0],[0.593,1.0],[0.61,1.0],[0.627,1.0],[0.644,1.0],[0.661,1.0],[0.678,1.0],[0.695,0.985],[0.712,0.985],[0.729,0.873],[0.746,0.826],[0.763,0.783],[0.78,0.718],[0.797,0.625],[0.814,0.527],[0.831,0.315],[0.847,0.24],[0.864,0.104],[0.881,0.042],[0.898,0.026],[0.915,0.01],[0.932,0.008],[0.949,0.006],[0.966,0.006],[0.983,0.005],[1.0,0.003]],"1D CNN":[[0.0,1.0],[0.017,1.0],[0.034,1.0],[0.051,1.0],[0.068,1.0],[0.085,1.0],[0.102,1.0],[0.119,1.0],[0.136,1.0],[0.153,1.0],[0.169,1.0],[0.186,1.0],[0.203,1.0],[0.22,1.0],[0.237,1.0],[0.254,1.0],[0.271,1.0],[0.288,1.0],[0.305,1.0],[0.322,1.0],[0.339,1.0],[0.356,1.0],[0.373,1.0],[0.39,1.0],[0.407,1.0],[0.424,1.0],[0.441,1.0],[0.458,1.0],[0.475,1.0],[0.492,1.0],[0.508,1.0],[0.525,1.0],[0.542,1.0],[0.559,1.0],[0.576,1.0],[0.593,1.0],[0.61,1.0],[0.627,1.0],[0.644,1.0],[0.661,0.877],[0.678,0.877],[0.695,0.825],[0.712,0.807],[0.729,0.793],[0.746,0.774],[0.763,0.774],[0.78,0.667],[0.797,0.664],[0.814,0.575],[0.831,0.378],[0.847,0.343],[0.864,0.082],[0.881,0.032],[0.898,0.022],[0.915,0.013],[0.932,0.013],[0.949,0.011],[0.966,0.009],[0.983,0.004],[1.0,0.003]],"Gradient Boosting":[[0.0,1.0],[0.017,1.0],[0.034,1.0],[0.051,1.0],[0.068,1.0],[0.085,1.0],[0.102,1.0],[0.119,1.0],[0.136,1.0],[0.153,1.0],[0.169,1.0],[0.186,1.0],[0.203,1.0],[0.22,1.0],[0.237,1.0],[0.254,1.0],[0.271,1.0],[0.288,1.0],[0.305,1.0],[0.322,1.0],[0.339,1.0],[0.356,1.0],[0.373,1.0],[0.39,1.0],[0.407,1.0],[0.424,1.0],[0.441,1.0],[0.458,1.0],[0.475,1.0],[0.492,1.0],[0.508,1.0],[0.525,1.0],[0.542,1.0],[0.559,1.0],[0.576,1.0],[0.593,1.0],[0.61,1.0],[0.627,1.0],[0.644,1.0],[0.661,0.985],[0.678,0.985],[0.695,0.957],[0.712,0.944],[0.729,0.863],[0.746,0.807],[0.763,0.8],[0.78,0.556],[0.797,0.391],[0.814,0.362],[0.831,0.245],[0.847,0.205],[0.864,0.172],[0.881,0.027],[0.898,0.017],[0.915,0.011],[0.932,0.011],[0.949,0.011],[0.966,0.007],[0.983,0.003],[1.0,0.003]],"Logistic Regression":[[0.0,1.0],[0.017,0.983],[0.034,0.983],[0.051,0.983],[0.068,0.983],[0.085,0.983],[0.102,0.983],[0.119,0.983],[0.136,0.983],[0.153,0.983],[0.169,0.983],[0.186,0.983],[0.203,0.983],[0.22,0.983],[0.237,0.983],[0.254,0.983],[0.271,0.983],[0.288,0.983],[0.305,0.983],[0.322,0.983],[0.339,0.983],[0.356,0.983],[0.373,0.983],[0.39,0.983],[0.407,0.983],[0.424,0.983],[0.441,0.983],[0.458,0.983],[0.475,0.983],[0.492,0.983],[0.508,0.983],[0.525,0.983],[0.542,0.983],[0.559,0.983],[0.576,0.983],[0.593,0.983],[0.61,0.967],[0.627,0.967],[0.644,0.955],[0.661,0.955],[0.678,0.929],[0.695,0.892],[0.712,0.817],[0.729,0.704],[0.746,0.623],[0.763,0.621],[0.78,0.578],[0.797,0.517],[0.814,0.38],[0.831,0.351],[0.847,0.268],[0.864,0.076],[0.881,0.063],[0.898,0.033],[0.915,0.012],[0.932,0.009],[0.949,0.008],[0.966,0.007],[0.983,0.005],[1.0,0.003]],"Autoencoder":[[0.0,1.0],[0.017,0.26],[0.034,0.26],[0.051,0.26],[0.068,0.26],[0.085,0.26],[0.102,0.26],[0.119,0.26],[0.136,0.26],[0.153,0.26],[0.169,0.26],[0.186,0.26],[0.203,0.26],[0.22,0.26],[0.237,0.26],[0.254,0.26],[0.271,0.26],[0.288,0.26],[0.305,0.26],[0.322,0.26],[0.339,0.26],[0.356,0.26],[0.373,0.26],[0.39,0.26],[0.407,0.26],[0.424,0.258],[0.441,0.225],[0.458,0.223],[0.475,0.198],[0.492,0.194],[0.508,0.194],[0.525,0.174],[0.542,0.173],[0.559,0.173],[0.576,0.169],[0.593,0.169],[0.61,0.154],[0.627,0.152],[0.644,0.15],[0.661,0.15],[0.678,0.15],[0.695,0.146],[0.712,0.138],[0.729,0.123],[0.746,0.117],[0.763,0.096],[0.78,0.079],[0.797,0.072],[0.814,0.047],[0.831,0.02],[0.847,0.017],[0.864,0.014],[0.881,0.013],[0.898,0.011],[0.915,0.009],[0.932,0.007],[0.949,0.006],[0.966,0.005],[0.983,0.003],[1.0,0.001]],"Isolation Forest":[[0.0,1.0],[0.017,0.066],[0.034,0.066],[0.051,0.066],[0.068,0.066],[0.085,0.066],[0.102,0.066],[0.119,0.066],[0.136,0.066],[0.153,0.066],[0.169,0.066],[0.186,0.066],[0.203,0.066],[0.22,0.066],[0.237,0.066],[0.254,0.066],[0.271,0.066],[0.288,0.066],[0.305,0.066],[0.322,0.066],[0.339,0.066],[0.356,0.066],[0.373,0.066],[0.39,0.066],[0.407,0.066],[0.424,0.066],[0.441,0.066],[0.458,0.066],[0.475,0.066],[0.492,0.063],[0.508,0.063],[0.525,0.058],[0.542,0.058],[0.559,0.058],[0.576,0.053],[0.593,0.046],[0.61,0.038],[0.627,0.038],[0.644,0.037],[0.661,0.034],[0.678,0.034],[0.695,0.034],[0.712,0.034],[0.729,0.028],[0.746,0.027],[0.763,0.027],[0.78,0.027],[0.797,0.027],[0.814,0.017],[0.831,0.016],[0.847,0.015],[0.864,0.013],[0.881,0.012],[0.898,0.009],[0.915,0.007],[0.932,0.007],[0.949,0.004],[0.966,0.003],[0.983,0.002],[1.0,0.001]]},"importance":[{"feature":"V14","value":0.0378},{"feature":"V4","value":0.0286},{"feature":"log_amount","value":0.0109},{"feature":"V17","value":0.0096},{"feature":"V12","value":0.0095},{"feature":"V7","value":0.0066},{"feature":"V13","value":0.0063},{"feature":"V18","value":0.0059},{"feature":"V24","value":0.004},{"feature":"V19","value":0.004}],"capacity":[{"alerts_reviewed":25,"fraud_caught":25,"recall":0.266,"precision":1.0,"usd_saved":1639.07},{"alerts_reviewed":50,"fraud_caught":50,"recall":0.532,"precision":1.0,"usd_saved":5898.93},{"alerts_reviewed":100,"fraud_caught":74,"recall":0.787,"precision":0.74,"usd_saved":8434.63},{"alerts_reviewed":150,"fraud_caught":78,"recall":0.83,"precision":0.52,"usd_saved":8465.86},{"alerts_reviewed":200,"fraud_caught":80,"recall":0.851,"precision":0.4,"usd_saved":8480.92},{"alerts_reviewed":300,"fraud_caught":81,"recall":0.862,"precision":0.27,"usd_saved":8484.06},{"alerts_reviewed":500,"fraud_caught":82,"recall":0.872,"precision":0.164,"usd_saved":9118.36},{"alerts_reviewed":1000,"fraud_caught":82,"recall":0.872,"precision":0.082,"usd_saved":9118.36}],"best_model":"Ensemble (RF+GB+MLP)"}</script>
+<script>
+window.PR_PICK = ["Ensemble (RF+GB+MLP)", "GRU (RNN)", "Logistic Regression", "Autoencoder"];
+(function () {
+  const D = JSON.parse(document.getElementById('fraud-data').textContent);
+  const NS = 'http://www.w3.org/2000/svg';
+  const tip = document.getElementById('viz-tip');
+  const fmt = (v, d = 0) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function svgFor(id, h) {
+    const host = document.getElementById(id);
+    const w = Math.max(320, host.clientWidth);
+    host.innerHTML = '';
+    const s = el('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img' }, host);
+    return { s, w, h };
+  }
+  function showTip(evt, html) {
+    tip.innerHTML = html; tip.style.opacity = 1;
+    const x = Math.min(evt.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+    tip.style.left = x + 'px'; tip.style.top = (evt.clientY + 14) + 'px';
+  }
+  const hideTip = () => { tip.style.opacity = 0; };
+  // Rounded data-end only (top), square at baseline.
+  function barPath(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h);
+    return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+  }
+  function hBarPath(x, y, w, h, r) {
+    r = Math.min(r, h / 2, w);
+    return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+  }
+  function gridY(s, m, w, h, max, ticks, f) {
+    for (let i = 0; i <= ticks; i++) {
+      const v = max * i / ticks, y = m.t + (h - m.t - m.b) * (1 - i / ticks);
+      el('line', { x1: m.l, x2: w - m.r, y1: y, y2: y, class: i ? 'grid' : 'axis' }, s);
+      el('text', { x: m.l - 8, y: y + 4, 'text-anchor': 'end', class: 'tick' }, s).textContent = f(v);
+    }
+  }
+
+  // 1. Fraud rate by hour
+  function hourChart() {
+    const { s, w, h } = svgFor('chart-hour', 260), m = { t: 16, r: 8, b: 30, l: 44 };
+    const data = D.by_hour, max = Math.ceil(Math.max(...data.map(d => d.rate)) * 10) / 10;
+    gridY(s, m, w, h, max, 4, v => v.toFixed(2) + '%');
+    const bw = (w - m.l - m.r) / 24;
+    data.forEach(d => {
+      const bh = (h - m.t - m.b) * d.rate / max, x = m.l + d.hour * bw + 1, y = h - m.b - bh;
+      el('path', { d: barPath(x, y, bw - 2, bh, 4), class: d.rate > 0.5 ? 'bar hot' : 'bar' }, s);
+      const hit = el('rect', { x: m.l + d.hour * bw, y: m.t, width: bw, height: h - m.t - m.b, class: 'hit' }, s);
+      hit.addEventListener('mousemove', e => showTip(e, `<b>${String(d.hour).padStart(2, '0')}:00–${String(d.hour).padStart(2, '0')}:59</b><br>Fraud rate ${d.rate.toFixed(3)}%<br>${fmt(d.fraud)} fraud of ${fmt(d.txns)} txns`));
+      hit.addEventListener('mouseleave', hideTip);
+      if (d.hour % 3 === 0) el('text', { x: m.l + d.hour * bw + bw / 2, y: h - m.b + 18, 'text-anchor': 'middle', class: 'tick' }, s).textContent = String(d.hour).padStart(2, '0') + 'h';
+    });
+  }
+
+  // 2. PR-AUC per model, horizontal bars grouped by family
+  function modelChart() {
+    const rows = Object.entries(D.models).sort((a, b) => b[1].pr_auc - a[1].pr_auc);
+    const narrow = document.getElementById('chart-models').clientWidth < 520;
+    const rh = 34, m = { t: 8, r: 48, b: 28, l: narrow ? 128 : 190 };
+    const { s, w, h } = svgFor('chart-models', m.t + m.b + rows.length * rh);
+    const pw = w - m.l - m.r, step = narrow ? 2 : 1;
+    for (let i = 0; i <= 4; i += step) {
+      const x = m.l + pw * i / 4;
+      el('line', { x1: x, x2: x, y1: m.t, y2: h - m.b, class: i ? 'grid' : 'axis' }, s);
+      el('text', { x, y: h - m.b + 18, 'text-anchor': 'middle', class: 'tick' }, s).textContent = (i / 4).toFixed(2);
+    }
+    rows.forEach(([name, r], i) => {
+      const y = m.t + i * rh + 7, bh = rh - 14, bw = pw * r.pr_auc;
+      const best = name === D.best_model;
+      el('path', { d: hBarPath(m.l, y, bw, bh, 4), class: 'bar fam-' + r.family.split(' ')[0].toLowerCase() + (best ? ' best' : '') }, s);
+      el('text', { x: m.l - 10, y: y + bh / 2 + 4, 'text-anchor': 'end', class: 'lbl' + (best ? ' strong' : '') }, s).textContent = narrow ? name.replace(' (RF+GB+MLP)', '').replace('Logistic Regression', 'Logistic Reg.') : name;
+      el('text', { x: m.l + bw + 6, y: y + bh / 2 + 4, class: 'val' }, s).textContent = r.pr_auc.toFixed(3);
+      const hit = el('rect', { x: 0, y: m.t + i * rh, width: w, height: rh, class: 'hit' }, s);
+      hit.addEventListener('mousemove', e => showTip(e, `<b>${name}</b> · ${r.family}<br>PR-AUC ${r.pr_auc.toFixed(3)} · ROC-AUC ${r.roc_auc.toFixed(3)}<br>Catches ${r.tp} of ${r.tp + r.fn} frauds with ${fmt(r.alerts)} alerts<br>Precision ${(100 * r.precision).toFixed(0)}% · Recall ${(100 * r.recall).toFixed(0)}%`));
+      hit.addEventListener('mouseleave', hideTip);
+    });
+  }
+
+  // 3. Precision-recall curves for four representative models
+  function prChart() {
+    const pick = (window.PR_PICK || []).filter(n => D.pr_curves[n]);
+    const { s, w, h } = svgFor('chart-pr', 320), m = { t: 14, r: 16, b: 40, l: 48 };
+    const pw = w - m.l - m.r, ph = h - m.t - m.b;
+    const X = v => m.l + pw * v, Y = v => m.t + ph * (1 - v);
+    for (let i = 0; i <= 4; i++) {
+      el('line', { x1: m.l, x2: w - m.r, y1: Y(i / 4), y2: Y(i / 4), class: i ? 'grid' : 'axis' }, s);
+      el('text', { x: m.l - 8, y: Y(i / 4) + 4, 'text-anchor': 'end', class: 'tick' }, s).textContent = (i * 25) + '%';
+      el('text', { x: X(i / 4), y: h - m.b + 18, 'text-anchor': 'middle', class: 'tick' }, s).textContent = (i * 25) + '%';
+    }
+    el('text', { x: m.l + pw / 2, y: h - 4, 'text-anchor': 'middle', class: 'tick' }, s).textContent = 'Recall: share of fraud caught →';
+    el('text', { x: 12, y: m.t + ph / 2, 'text-anchor': 'middle', class: 'tick', transform: `rotate(-90 12 ${m.t + ph / 2})` }, s).textContent = 'Precision →';
+    pick.forEach((name, i) => {
+      const pts = D.pr_curves[name];
+      el('path', { d: pts.map((p, j) => (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(''), class: 'line s' + (i + 1) }, s);
+    });
+    const cross = el('line', { y1: m.t, y2: h - m.b, class: 'cross', opacity: 0 }, s);
+    const dots = pick.map((_, i) => el('circle', { r: 4.5, class: 'dot s' + (i + 1), opacity: 0 }, s));
+    const hit = el('rect', { x: m.l, y: m.t, width: pw, height: ph, class: 'hit' }, s);
+    hit.addEventListener('mousemove', e => {
+      const box = s.getBoundingClientRect(), sx = (e.clientX - box.left) * (w / box.width);
+      const g = Math.max(0, Math.min(1, (sx - m.l) / pw)), j = Math.round(g * (D.pr_curves[pick[0]].length - 1));
+      const rec = D.pr_curves[pick[0]][j][0];
+      cross.setAttribute('x1', X(rec)); cross.setAttribute('x2', X(rec)); cross.setAttribute('opacity', 1);
+      let html = `<b>At ${(rec * 100).toFixed(0)}% of fraud caught</b>`;
+      pick.forEach((n, i) => {
+        const p = D.pr_curves[n][j][1];
+        dots[i].setAttribute('cx', X(rec)); dots[i].setAttribute('cy', Y(p)); dots[i].setAttribute('opacity', 1);
+        html += `<br><span class="sw s${i + 1}"></span>${n}: ${(p * 100).toFixed(0)}% of alerts are fraud`;
+      });
+      showTip(e, html);
+    });
+    hit.addEventListener('mouseleave', () => { hideTip(); cross.setAttribute('opacity', 0); dots.forEach(d => d.setAttribute('opacity', 0)); });
+    document.getElementById('pr-legend').innerHTML = pick.map((n, i) => `<span><i class="sw s${i + 1}"></i>${n} <em>${D.models[n].pr_auc.toFixed(2)}</em></span>`).join('');
+  }
+
+  // 4. Analyst capacity: alerts reviewed -> % of fraud value recovered
+  function capacityChart() {
+    const data = D.capacity, total = D.dataset.test_fraud_usd;
+    const { s, w, h } = svgFor('chart-capacity', 260), m = { t: 22, r: 8, b: 30, l: 44 };
+    gridY(s, m, w, h, 100, 4, v => v + '%');
+    const bw = (w - m.l - m.r) / data.length;
+    data.forEach((d, i) => {
+      const pct = 100 * d.usd_saved / total, bh = (h - m.t - m.b) * pct / 100, x = m.l + i * bw + bw * 0.18, y = h - m.b - bh;
+      el('path', { d: barPath(x, y, bw * 0.64, bh, 4), class: 'bar' }, s);
+      el('text', { x: x + bw * 0.32, y: y - 6, 'text-anchor': 'middle', class: 'val' }, s).textContent = pct.toFixed(0) + '%';
+      el('text', { x: x + bw * 0.32, y: h - m.b + 18, 'text-anchor': 'middle', class: 'tick' }, s).textContent = fmt(d.alerts_reviewed);
+      const hit = el('rect', { x: m.l + i * bw, y: m.t, width: bw, height: h - m.t - m.b, class: 'hit' }, s);
+      hit.addEventListener('mousemove', e => showTip(e, `<b>Top ${fmt(d.alerts_reviewed)} alerts reviewed</b><br>${d.fraud_caught} of ${D.dataset.test_fraud} frauds caught (${(100 * d.recall).toFixed(0)}%)<br>${(100 * d.precision).toFixed(0)}% of reviewed alerts were fraud<br>$${fmt(d.usd_saved, 0)} of $${fmt(total, 0)} fraud value stopped`));
+      hit.addEventListener('mouseleave', hideTip);
+    });
+  }
+
+  // 5. Feature importance
+  function importanceChart() {
+    const rows = D.importance.slice(0, 8), rh = 28, m = { t: 6, r: 60, b: 8, l: 90 };
+    const { s, w, h } = svgFor('chart-imp', m.t + m.b + rows.length * rh);
+    const max = rows[0].value, pw = w - m.l - m.r;
+    el('line', { x1: m.l, x2: m.l, y1: m.t, y2: h - m.b, class: 'axis' }, s);
+    rows.forEach((r, i) => {
+      const y = m.t + i * rh + 6, bh = rh - 12, bw = pw * r.value / max;
+      el('path', { d: hBarPath(m.l, y, bw, bh, 4), class: 'bar' }, s);
+      el('text', { x: m.l - 10, y: y + bh / 2 + 4, 'text-anchor': 'end', class: 'lbl' }, s).textContent = r.feature === 'log_amount' ? 'Amount' : r.feature;
+      el('text', { x: m.l + bw + 6, y: y + bh / 2 + 4, class: 'val' }, s).textContent = '−' + r.value.toFixed(3);
+    });
+  }
+
+  function drawAll() { hourChart(); modelChart(); prChart(); capacityChart(); importanceChart(); }
+  drawAll();
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(drawAll, 150); });
+})();
+
+(function () {
+  const D = JSON.parse(document.getElementById('fraud-data').textContent);
+  const rows = Object.entries(D.models).sort((a, b) => b[1].pr_auc - a[1].pr_auc);
+  const pct = v => (100 * v).toFixed(0) + '%';
+  document.getElementById('results-table').innerHTML =
+    '<thead><tr><th>Model</th><th>PR-AUC</th><th>ROC-AUC</th><th>Alerts</th><th>Fraud caught</th><th>Precision</th><th>Recall</th><th>Train time</th></tr></thead><tbody>' +
+    rows.map(([n, r]) => `<tr class="${n === D.best_model ? 'best' : ''}"><td>${n}<span class="fam">${r.family}</span></td><td>${r.pr_auc.toFixed(3)}</td><td>${r.roc_auc.toFixed(3)}</td><td>${r.alerts.toLocaleString()}</td><td>${r.tp} / ${r.tp + r.fn}</td><td>${pct(r.precision)}</td><td>${pct(r.recall)}</td><td>${r.family === 'Ensemble' ? '—' : r.train_seconds + 's'}</td></tr>`).join('') + '</tbody>';
+})();
+</script>
+<script data-goatcounter="https://kmportfolio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
