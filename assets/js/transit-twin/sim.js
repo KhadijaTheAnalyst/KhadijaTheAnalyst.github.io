@@ -6,34 +6,37 @@
 
 export const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const DAY_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+// Luxembourgish day names
+export const DAY_LB = ['Méindeg', 'Dënschdeg', 'Mëttwoch', 'Donneschdeg', 'Freideg', 'Samschdeg', 'Sonndeg'];
+export const DAY_LB_SHORT = ['Méi', 'Dën', 'Mët', 'Don', 'Fre', 'Sam', 'Son'];
 export const HOURS = 168;
 
 // Scene units: 1 unit is about 50 m. x grows east, z grows south.
 // base = boardings in the weekday morning-peak hour.
 export const STOPS = {
-  luxexpo:      { name: 'Luxexpo',          pos: [100, -46], base: 700 },
-  kirchberg:    { name: 'Kirchberg',        pos: [62, -32],  base: 2300 },
-  pontrouge:    { name: 'Pont Rouge',       pos: [36, -21],  base: 500 },
-  hamilius:     { name: 'Hamilius',         pos: [0, -6],    base: 2900 },
-  gare:         { name: 'Gare Centrale',    pos: [6, 46],    base: 3300 },
-  clochedor:    { name: "Cloche d'Or",      pos: [-34, 92],  base: 1300 },
-  findel:       { name: 'Findel Airport',   pos: [134, -4],  base: 900 },
-  merl:         { name: 'Merl',             pos: [-66, 10],  base: 650 },
-  limpertsberg: { name: 'Limpertsberg',     pos: [-12, -54], base: 750 },
-  howald:       { name: 'Howald',           pos: [44, 92],   base: 600 },
+  luxexpo:      { name: 'Luxexpo',        lb: 'Luxexpo',       pos: [100, -46], base: 700 },
+  kirchberg:    { name: 'Kirchberg',      lb: 'Kierchbierg',   pos: [62, -32],  base: 2300 },
+  pontrouge:    { name: 'Pont Rouge',     lb: 'Rout Bréck',    pos: [44, -24],  base: 500 },
+  hamilius:     { name: 'Hamilius',       lb: 'Hamilius',      pos: [0, -6],    base: 2900 },
+  gare:         { name: 'Gare Centrale',  lb: 'Gare',          pos: [6, 46],    base: 3300 },
+  clochedor:    { name: "Cloche d'Or",    lb: "Cloche d'Or",   pos: [-34, 92],  base: 1300 },
+  findel:       { name: 'Findel Airport', lb: 'Findel',        pos: [134, -4],  base: 900 },
+  merl:         { name: 'Merl',           lb: 'Merl',          pos: [-66, 10],  base: 650 },
+  limpertsberg: { name: 'Limpertsberg',   lb: 'Lampertsbierg', pos: [-12, -54], base: 750 },
+  howald:       { name: 'Howald',         lb: 'Houwald',       pos: [64, 94],   base: 600 },
 };
 
 // peak / off = headway in minutes. cap = passengers per vehicle.
 // speed = scene units per minute (about 20 km/h tram, 17 km/h bus in town).
 export const LINES = [
-  { id: 'T1', name: 'Tram T1', mode: 'tram', color: '#d1493b', cap: 420, peak: 6, off: 9, speed: 6.6, offset: 0,
+  { id: 'T1', name: 'Tram T1', mode: 'tram', color: '#00a3e0', cap: 420, peak: 6, off: 9, speed: 6.6, offset: 0,
     path: ['luxexpo', [84, -40], 'kirchberg', 'pontrouge', [18, -14], 'hamilius', [2, 22], 'gare', [-10, 68], 'clochedor'] },
-  { id: '16', name: 'Bus 16 · Airport', mode: 'bus', color: '#2c7a69', cap: 110, peak: 6, off: 12, speed: 5.6, offset: 3.2,
+  { id: '16', name: 'Bus 16 · Airport', mode: 'bus', color: '#7048a8', cap: 110, peak: 6, off: 12, speed: 5.6, offset: 3.2,
     path: ['gare', [2, 22], 'hamilius', [18, -14], 'pontrouge', 'kirchberg', [98, -14], 'findel'] },
-  { id: '4', name: 'Bus 4 · Merl', mode: 'bus', color: '#d99a2b', cap: 90, peak: 7, off: 12, speed: 5.6, offset: 0,
+  { id: '4', name: 'Bus 4 · Merl', mode: 'bus', color: '#d0467f', cap: 90, peak: 7, off: 12, speed: 5.6, offset: 0,
     path: ['merl', [-34, 4], 'hamilius', [-6, -30], 'limpertsberg'] },
-  { id: '25', name: 'Bus 25 · Howald', mode: 'bus', color: '#4f67b0', cap: 100, peak: 5, off: 10, speed: 5.6, offset: -3.2,
-    path: ['limpertsberg', [-6, -30], 'hamilius', [2, 22], 'gare', [28, 66], 'howald'] },
+  { id: '25', name: 'Bus 25 · Howald', mode: 'bus', color: '#16707f', cap: 100, peak: 5, off: 10, speed: 5.6, offset: -3.2,
+    path: ['limpertsberg', [-6, -30], 'hamilius', [2, 22], 'gare', [40, 70], 'howald'] },
 ];
 
 const MODE_WEIGHT = { tram: 3.2, bus: 1 };
