@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Is the World Really Getting Hotter? | Khadija Mustafa</title>
+<meta name="description" content="146 years of NASA temperature records in plain language. Are summers getting hotter? Are winters getting colder? See what has changed in your lifetime." />
+<meta property="og:title" content="Is the world really getting hotter? 146 years of NASA data, explained" />
+<meta property="og:description" content="Are summers hotter? Are winters colder? See how much the world has warmed in your lifetime." />
+<meta property="og:image" content="https://khadijatheanalyst.github.io/images/climate-dashboard.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --border: rgba(25, 25, 25, 0.08);
+  --grid: rgba(25, 25, 25, 0.07);
+  --text: #191919;
+  --text-2: #5f5f5f;
+  --text-3: #8a8a8a;
+  --winter: #257de0;
+  --summer: #f47230;
+  --hot: #c8321f;
+  --cool: #1b64be;
+  --accent-bg: #fff4ee;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.04);
+  --serif: 'DM Serif Display', Georgia, serif;
+  --sans: 'DM Sans', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #121212;
+    --surface: #1b1b1b;
+    --border: rgba(255, 255, 255, 0.08);
+    --grid: rgba(255, 255, 255, 0.08);
+    --text: #efefef;
+    --text-2: #b0b0b0;
+    --text-3: #8a8a8a;
+    --winter: #338ced;
+    --summer: #e76624;
+    --hot: #ff6b55;
+    --cool: #6aabf1;
+    --accent-bg: #2a1d18;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; font-size: 14px; }
+nav a { text-decoration: none; color: var(--text-2); }
+nav a:hover { color: var(--text); }
+nav .logo { font-family: var(--serif); font-size: 18px; color: var(--text); }
+
+/* Hero */
+.hero { padding: 56px 0 28px; }
+.kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--hot); }
+h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 6.4vw, 76px); line-height: 1.02; letter-spacing: -.01em; margin: 14px 0 18px; max-width: 900px; }
+h1 em { color: var(--hot); }
+.lead { font-size: clamp(17px, 2vw, 20px); color: var(--text-2); max-width: 680px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; box-shadow: var(--shadow); }
+.tile .n { font-family: var(--serif); font-size: clamp(40px, 5vw, 56px); line-height: 1; }
+.tile .n.hot { color: var(--hot); }
+.tile p { color: var(--text-2); font-size: 15px; margin-top: 10px; }
+
+/* Sections */
+section { padding: 36px 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px; box-shadow: var(--shadow); }
+h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.1; margin-bottom: 8px; }
+.sub { color: var(--text-2); font-size: 16px; max-width: 720px; }
+.chart-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
+.chart { width: 100%; display: block; overflow: visible; }
+.chart text { fill: var(--text-3); font-family: var(--sans); font-size: 12px; }
+.chart .lbl { fill: var(--text); font-weight: 600; font-size: 13px; }
+.chart .lbl2 { fill: var(--text-2); font-size: 12px; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .zero { stroke: var(--text-3); stroke-width: 1; opacity: .6; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--text-2); margin-top: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.legend i.line { height: 3px; border-radius: 2px; width: 18px; }
+.scale { width: 180px; height: 10px; border-radius: 5px; }
+
+/* Lifetime control */
+.life { display: grid; grid-template-columns: 300px 1fr; gap: 28px; align-items: center; background: var(--accent-bg); border-radius: 16px; padding: 22px; margin-bottom: 22px; }
+.life label { font-size: 14px; color: var(--text-2); display: block; }
+.life .year { font-family: var(--serif); font-size: 52px; line-height: 1; margin: 6px 0 10px; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; background: var(--border); outline: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--hot); border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.3); cursor: pointer; }
+input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--hot); border: 3px solid var(--surface); cursor: pointer; }
+input[type=range]:focus-visible { outline: 2px solid var(--hot); outline-offset: 4px; }
+.life-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.life-stats b { font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1; display: block; }
+.life-stats span { font-size: 14px; color: var(--text-2); display: block; margin-top: 6px; line-height: 1.4; }
+
+/* Toggle */
+.seg { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 4px; }
+.seg button { font: inherit; font-size: 14px; font-weight: 600; border: 0; background: none; color: var(--text-2); padding: 7px 16px; border-radius: 999px; cursor: pointer; }
+.seg button.on { background: var(--text); color: var(--bg); }
+.seg button:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+
+.takeaways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
+.takeaways div { border-top: 3px solid var(--border); padding-top: 12px; font-size: 15px; color: var(--text-2); }
+.takeaways div b { color: var(--text); display: block; font-size: 17px; margin-bottom: 4px; }
+.takeaways div.w { border-color: var(--winter); }
+.takeaways div.s { border-color: var(--summer); }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
+.month { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--bg); }
+.month .m { font-size: 13px; color: var(--text-2); font-weight: 600; }
+.month .v { font-family: var(--serif); font-size: 26px; line-height: 1.1; margin-top: 4px; }
+.month .r { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.month.rec { background: var(--accent-bg); border-color: transparent; }
+.month.rec .r { color: var(--hot); font-weight: 700; }
+
+.explain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.explain h3 { font-size: 17px; margin-bottom: 6px; }
+.explain p { font-size: 15px; color: var(--text-2); }
+details { margin-top: 24px; font-size: 14px; }
+summary { cursor: pointer; font-weight: 600; }
+.tablewrap { max-height: 360px; overflow: auto; margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+th { position: sticky; top: 0; background: var(--surface); }
+
+footer { padding: 40px 0 60px; font-size: 13px; color: var(--text-3); }
+
+/* Tooltip */
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--text); color: var(--bg); font-size: 13px; line-height: 1.4; padding: 9px 12px; border-radius: 10px; opacity: 0; transform: translate(-50%, calc(-100% - 12px)); transition: opacity .12s; white-space: nowrap; }
+#tip.show { opacity: 1; }
+#tip b { font-weight: 700; }
+
+/* Entrance animation */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+@media (max-width: 860px) {
+  .tiles, .takeaways, .explain, .two, .life-stats { grid-template-columns: 1fr; }
+  .life { grid-template-columns: 1fr; }
+  .months { grid-template-columns: repeat(3, 1fr); }
+  .card { padding: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a class="logo" href="index.html">Khadija <span style="color:var(--hot)">The Analyst</span></a><a href="index.html#projects">← All projects</a></nav>
+
+  <header class="hero">
+    <div class="kicker">Climate · NASA records 1880–2026</div>
+    <h1>Is the world <em>really</em> getting hotter?</h1>
+    <p class="lead">Every month since 1880, NASA has measured the temperature of the whole planet, land and sea. Here is what 146 years of those records say, in plain language.</p>
+    <div class="tiles">
+      <div class="tile reveal"><div class="n hot"><span data-count="1.24" data-dec="2" data-prefix="+">+1.24</span>°C</div><p>How much warmer the last ten years were than the late 1800s.</p></div>
+      <div class="tile reveal"><div class="n"><span data-count="10" data-dec="0">10</span> of 10</div><p>hottest years on record all came in 2015 or later.</p></div>
+      <div class="tile reveal"><div class="n"><span data-count="1976" data-dec="0" data-nosep="1">1976</span></div><p>was the last year cooler than the 1951–1980 average. Anyone under 50 has never lived through one.</p></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="card reveal">
+      <div class="chart-head">
+        <div><h2>What has changed in your lifetime?</h2><p class="sub">Each bar is one year of world temperature, compared with the 1951–1980 average. Red years were warmer, blue years cooler. Move the slider to your birth year.</p></div>
+      </div>
+      <div class="life">
+        <div>
+          <label for="birth">I was born in</label>
+          <div class="year" id="birthOut">1990</div>
+          <input type="range" id="birth" min="1930" max="2015" value="1990" aria-describedby="lifeText" />
+        </div>
+        <div class="life-stats" id="lifeText" aria-live="polite">
+          <div><b id="lsWarm">+0.0°C</b><span id="lsWarmT">warmer than the decade you were born in</span></div>
+          <div><b id="lsTop">0</b><span id="lsTopT">of the 10 hottest years happened in your lifetime</span></div>
+          <div><b id="lsCool">0</b><span id="lsCoolT">years of your life were cooler than the 1951–1980 average</span></div>
+        </div>
+      </div>
+      <svg class="chart" id="barChart" role="img" aria-label="Bar chart of world temperature each year from 1880 to 2026, compared with the 1951 to 1980 average. Early years are mostly cooler; every year since 1977 has been warmer, rising to plus 1.28 degrees in 2024."></svg>
+      <div class="legend">
+        <span><i style="background:var(--cool)"></i>Cooler than 1951–1980</span>
+        <span><i style="background:var(--hot)"></i>Warmer than 1951–1980</span>
+        <span><i class="line" style="background:var(--text)"></i>10-year average</span>
+        <span id="lifeLegend"><i style="background:var(--text-3);opacity:.35"></i>Before you were born</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card reveal">
+      <div class="chart-head">
+        <div><h2>Are summers getting hotter? Are winters getting colder?</h2><p class="sub">Summers, yes. Winters, no: winters are warming too, and in the north even faster than summers. Seasons are flipped between the hemispheres, so pick yours.</p></div>
+        <div class="seg" role="group" aria-label="Hemisphere"><button class="on" data-h="nh">Northern</button><button data-h="sh">Southern</button></div>
+      </div>
+      <svg class="chart" id="seasonChart" role="img" aria-label="Winter and summer temperatures for the selected hemisphere, 1880 to 2026. Both rise."></svg>
+      <div class="legend">
+        <span><i style="background:var(--winter)"></i>Winter, each year</span>
+        <span><i style="background:var(--summer)"></i>Summer, each year</span>
+        <span><i class="line" style="background:var(--text-2)"></i>Lines: 10-year average</span>
+      </div>
+      <div class="takeaways" id="takeaways"></div>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="card reveal">
+      <h2>The hottest years ever recorded</h2>
+      <p class="sub">All ten are from 2015 or later.</p>
+      <svg class="chart" id="topChart" role="img" aria-label="Ranking of the ten hottest years: 2024, 2025, 2023, 2020, 2016, 2019, 2017, 2015, 2022, 2021." style="margin-top:14px"></svg>
+    </div>
+    <div class="card reveal">
+      <h2>And 2026 so far</h2>
+      <p class="sub" id="yearSub">How each month of 2026 ranks against the same month in every year since 1880.</p>
+      <div class="months" id="months"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card reveal">
+      <div class="chart-head">
+        <div><h2>Every month since 1880</h2><p class="sub">One small square per month: 1,763 of them. Watch the blue fade and the red take over. Hover any square for its story.</p></div>
+        <div><div class="scale" id="scale"></div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-3);margin-top:4px"><span>Cooler</span><span>1951–80 avg</span><span>Warmer</span></div></div>
+      </div>
+      <svg class="chart" id="heatmap" role="img" aria-label="Heatmap of every month from January 1880 to November 2026, coloured from blue (cooler) to red (warmer). The left side is mostly blue, the right side deep red."></svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="card reveal">
+      <h2>How to read this</h2>
+      <div class="explain" style="margin-top:16px">
+        <div><h3>What the numbers mean</h3><p>"+1.2°C" means the world was 1.2 degrees warmer than its average over 1951–1980. Scientists compare against a fixed average because global temperature is easier to measure as a change than as one exact number.</p></div>
+        <div><h3>Why one degree matters</h3><p>One degree sounds small, but this is the average across the entire planet, day and night, all year. A small shift in the average brings many more extreme hot days, like moving a whole bell curve to the right.</p></div>
+        <div><h3>Where the data comes from</h3><p>NASA's GISTEMP v4 record, which combines thousands of weather stations, ships and buoys. Data runs to <span id="lastMonth">November 2026</span>, so 2026 is a partial year.</p></div>
+      </div>
+      <details>
+        <summary>See the data as a table</summary>
+        <div class="tablewrap"><table id="dataTable"></table></div>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    Source: <a href="https://data.giss.nasa.gov/gistemp/" target="_blank" rel="noopener">NASA GISS Surface Temperature Analysis (GISTEMP v4)</a>, Land-Ocean Temperature Index, downloaded December 2026.
+    Analysis and design by <a href="index.html">Khadija Mustafa</a>.
+  </footer>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script type="module" src="assets/js/climate/app.js"></script>
+<script data-goatcounter="https://kmportfolio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
